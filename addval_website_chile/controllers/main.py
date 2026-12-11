@@ -102,7 +102,22 @@ class ChileB2CAddressMixin:
                 msg = _("RUT inválido. Verifica el dígito verificador. Ej: 12345678-9")
                 if msg not in error_messages:
                     error_messages.append(msg)
+            if vat and not error_messages:
+                self._set_b2c_chilean_fiscal_values(address_values, partner_sudo)
         return invalid_fields, missing_fields, error_messages
+
+    def _set_b2c_chilean_fiscal_values(self, address_values, partner_sudo):
+        """Clientes del B2C: el RUT se registra con tipo de identificación
+        "RUT" y el contribuyente como "Consumidor final". El tipo de
+        contribuyente solo se completa si el contacto aún no tiene uno, para
+        no cambiar a un cliente B2B (1ª categoría) que compre en el B2C."""
+        rut_type = request.env.ref('l10n_cl.it_RUT', raise_if_not_found=False)
+        if rut_type:
+            address_values['l10n_latam_identification_type_id'] = rut_type.id
+        if 'l10n_cl_sii_taxpayer_type' in request.env['res.partner']._fields and not (
+            partner_sudo and partner_sudo.l10n_cl_sii_taxpayer_type
+        ):
+            address_values['l10n_cl_sii_taxpayer_type'] = '3'  # Consumidor final
 
 
 class CustomerPortalChileB2C(ChileB2CAddressMixin, CustomerPortal):
