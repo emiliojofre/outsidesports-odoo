@@ -43,6 +43,8 @@
                         <group string="Stock and prices" name="mercadolibre_sync">
                             <field name="mercadolibre_push_stock"/>
                             <field name="mercadolibre_stock_quantity_field" invisible="not mercadolibre_push_stock"/>
+                            <field name="mercadolibre_stock_location_id" invisible="not mercadolibre_push_stock"
+                                   options="{'no_create': True}"/>
                             <field name="mercadolibre_store_id"
                                    invisible="not mercadolibre_push_stock or not mercadolibre_multi_origin"/>
                             <field name="mercadolibre_push_prices"/>

@@ -94,6 +94,15 @@ class UccConnection(models.Model):
     mercadolibre_stock_quantity_field = fields.Selection(
         [('free_qty', 'Free to use'), ('qty_available', 'On hand'), ('virtual_available', 'Forecast')],
         string='Mercado Libre stock quantity', default='free_qty', required=True)
+    # Outside Sports: stock of one location (and its children) only, not of every internal location
+    # (the CONSIGNACIÓN warehouse must not be sold on Mercado Libre).
+    mercadolibre_stock_location_id = fields.Many2one(
+        'stock.location', string='Ubicación de stock',
+        default=lambda self: self.env['stock.warehouse'].search(
+            [('company_id', '=', self.env.company.id)], order='sequence, id', limit=1).lot_stock_id,
+        domain="[('usage', '=', 'internal')]",
+        help='Solo se envía a Mercado Libre el stock de esta ubicación y sus sububicaciones. '
+             'Vacía: todas las ubicaciones internas (incluye CONSIGNACIÓN).')
     mercadolibre_store_id = fields.Char(
         string='Mercado Libre warehouse',
         help='Multi-origin sellers: the store id of the Mercado Libre warehouse whose stock Odoo sets '
@@ -629,6 +638,8 @@ class UccConnection(models.Model):
 
     def _mercadolibre_stock_quantity(self, product):
         self.ensure_one()
+        if self.mercadolibre_stock_location_id:
+            product = product.with_context(location=self.mercadolibre_stock_location_id.id)
         return max(int(product[self.mercadolibre_stock_quantity_field]), 0)
 
     @staticmethod
