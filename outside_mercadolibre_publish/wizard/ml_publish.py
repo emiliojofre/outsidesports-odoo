@@ -6,10 +6,13 @@ Flujo: categoría sugerida por el predictor de ML (domain_discovery) -> atributo
 no crea nada) -> Publicar (sube imágenes, crea el ítem, agrega la descripción, vincula).
 """
 import base64
+import io
 import json
 import logging
+import time
 
 import requests
+from PIL import Image
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -56,7 +59,7 @@ class OutsideMlPublish(models.TransientModel):
         [('me2', 'Mercado Envíos'), ('not_specified', 'A convenir con el comprador')], string='Envío',
         default='me2', required=True,
         help='Mercado Envíos (me2) es el habitual. Sobre cierto precio ML exige envío gratis y lo agrega solo.')
-    free_shipping = fields.Boolean(string='Envío gratis',
+    free_shipping = fields.Boolean(string='Envío gratis', default=True,
                                    help='Si no lo marca, ML lo agrega igual cuando el precio lo hace obligatorio.')
     package_length = fields.Float(string='Largo del paquete (cm)', digits=(16, 1))
     package_width = fields.Float(string='Ancho del paquete (cm)', digits=(16, 1))
@@ -296,6 +299,30 @@ class OutsideMlPublish(models.TransientModel):
                 line.value_name = name or self._attribute_default(attr_id)
                 line._match_value()
 
+    def _shipping_payload(self):
+        shipping = {'mode': self.shipping_mode, 'local_pick_up': False,
+                    'free_shipping': bool(self.free_shipping) and self.shipping_mode == 'me2'}
+        if self.shipping_mode == 'me2':
+            # Sin free_methods ML responde 'User has not mode me1' aunque el modo sea me2.
+            shipping['free_methods'] = []
+        return shipping
+
+    @staticmethod
+    def _to_jpeg(data):
+        """JPEG RGB sobre fondo blanco: Odoo 19 guarda las imágenes en WebP y ML no siempre las acepta."""
+        image = Image.open(io.BytesIO(data))
+        image.load()
+        if image.mode in ('RGBA', 'LA', 'P'):
+            image = image.convert('RGBA')
+            background = Image.new('RGB', image.size, (255, 255, 255))
+            background.paste(image, mask=image.getchannel('A'))
+            image = background
+        elif image.mode != 'RGB':
+            image = image.convert('RGB')
+        out = io.BytesIO()
+        image.save(out, format='JPEG', quality=92)
+        return out.getvalue()
+
     def _upload_pictures(self):
         """Sube las imágenes del producto a ML (una vez por asistente): ids de imagen."""
         self.ensure_one()
@@ -305,12 +332,19 @@ class OutsideMlPublish(models.TransientModel):
         token = connection._mercadolibre_token()
         ids = []
         for name, data in self._images():
-            for attempt in range(2):
+            try:
+                data = self._to_jpeg(data)
+            except Exception as error:  # imagen ilegible: se sube tal cual y ML decide
+                _logger.info('No se pudo convertir %s a JPEG: %s', name, error)
+            for attempt in range(3):
                 response = requests.post(API + '/pictures/items/upload', timeout=60,
                                          headers={'Authorization': 'Bearer %s' % token},
                                          files={'file': (name, data, guess_mimetype(data) or 'image/jpeg')})
                 if response.status_code == 401 and not attempt:
                     token = connection._mercadolibre_token(force=True)
+                    continue
+                if response.status_code >= 500 and attempt < 2:
+                    time.sleep(2)
                     continue
                 break
             if response.status_code >= 400:
@@ -358,8 +392,7 @@ class OutsideMlPublish(models.TransientModel):
             'buying_mode': 'buy_it_now',
             'listing_type_id': self.listing_type_id,
             'condition': self.condition,
-            'shipping': {'mode': self.shipping_mode, 'local_pick_up': False,
-                         'free_shipping': bool(self.free_shipping) and self.shipping_mode == 'me2'},
+            'shipping': self._shipping_payload(),
             'pictures': [{'id': pid} for pid in self._upload_pictures()],
             'attributes': attributes,
         }
