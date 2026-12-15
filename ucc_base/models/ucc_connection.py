@@ -237,7 +237,12 @@ class UccConnection(models.Model):
         }
 
     def action_view_linked_products(self):
-        return self._ucc_linked_action('product.product', _('Linked products'))
+        """The product links of this connection, editable by hand (Outside Sports)."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('ucc_base.ucc_record_link_product_action')
+        action['domain'] = [('model', '=', 'product.product'), ('connection_id', '=', self.id)]
+        action['context'] = {'default_model': 'product.product', 'default_connection_id': self.id}
+        return action
 
     def action_view_linked_orders(self):
         return self._ucc_linked_action('sale.order', _('Imported orders'))

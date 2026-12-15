@@ -1,6 +1,6 @@
 {
     'name': 'Universal Commerce Connector',
-    'version': '19.0.1.4.2',
+    'version': '19.0.1.5.0',
     'summary': 'Reusable core for GeekoDev e-commerce connectors: sync engine, field mapping, job queue',
     'category': 'Sales/Sales',
     'author': 'GeekoDev',
@@ -16,6 +16,7 @@
         'security/ir.model.access.csv',
         'data/ucc_cron.xml',
         'views/ucc_connection_views.xml',
+        'views/ucc_record_link_views.xml',
         'views/ucc_job_views.xml',
         'views/product_views.xml',
     ],
