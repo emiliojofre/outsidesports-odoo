@@ -440,7 +440,8 @@ class UccConnection(models.Model):
 
     def _mercadolibre_link_listings(self):
         """Bind the Odoo products whose internal reference is the SKU of one of the seller's listings (walking every
-        page in scan mode). A product already bound keeps its listing; closed listings are left out."""
+        page in scan mode). A product already bound keeps its listing; closed listings and products excluded from the
+        store sync (ucc_sync_excluded) are left out."""
         self.ensure_one()
         client = self._mercadolibre_client()
         linked = self.env['product.product']
@@ -453,6 +454,8 @@ class UccConnection(models.Model):
                     continue
                 for external_id, sku in self._mercadolibre_item_skus(data):
                     product = self._match_product(sku=sku)
+                    if product and product.ucc_sync_excluded:
+                        continue  # Outside Sports: un producto excluido no se vuelve a vincular solo
                     if product and not self._external_id_for(product) and not self._record_for('product.product', external_id):
                         self._bind(product, external_id)
                         linked |= product
