@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button class="oe_stat_button" name="action_open_ml_publish" type="object" icon="fa-shopping-bag"
-                        groups="ucc_base.group_ucc_manager" invisible="product_variant_count != 1">
+                        groups="ucc_base.group_ucc_manager">
                     <div class="o_stat_info">
                         <span class="o_stat_text">Publicar en</span>
                         <span class="o_stat_text">Mercado Libre</span>

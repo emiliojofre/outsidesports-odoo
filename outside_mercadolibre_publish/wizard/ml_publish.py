@@ -1,15 +1,20 @@
-"""Asistente 'Publicar en Mercado Libre': crea la publicación (POST /items) de un producto sin variantes con su
-nombre, SKU, descripción, imágenes, precio y stock, y la deja vinculada en el conector (ucc.record.link).
+"""Asistente 'Publicar en Mercado Libre': crea las publicaciones (POST /items) de un producto, una por variante, con
+nombre, SKU, descripción, imágenes, precio y stock, y deja cada variante vinculada en el conector (ucc.record.link).
+
+Vendedores "User Products" (Outside Sports): cada variante es un ítem propio; los ítems con el mismo family_name y
+la misma categoría forman una familia que ML muestra en una sola ficha, distinguidos por sus atributos de variación
+(COLOR, SIZE...). Un atributo de Odoo sin equivalente en ML se agrega al family_name: esa variante queda aparte.
 
 Flujo: categoría sugerida por el predictor de ML (domain_discovery) -> atributos de la categoría
-(/categories/{id}/attributes, los obligatorios y los habituales ya rellenos) -> Validar (POST /items/validate,
-no crea nada) -> Publicar (sube imágenes, crea el ítem, agrega la descripción, vincula).
+(/categories/{id}/attributes) -> correspondencia de atributos de variación -> Publicar (sube imágenes, crea los
+ítems, agrega la descripción, vincula). Sin /items/validate: con vendedores User Products responde
+'User has not mode me1' aunque el envío sea me2.
 """
 import base64
 import io
-import json
 import logging
 import time
+import unicodedata
 
 import requests
 from PIL import Image
@@ -28,11 +33,21 @@ TITLE_MAX = 60
 MAX_PICTURES = 10
 # Atributos que se rellenan desde Odoo y se agregan aunque la categoría no los exija.
 USUAL_ATTRIBUTES = ('BRAND', 'MODEL', 'SELLER_SKU', 'GTIN')
+# Atributos propios de cada variante (en productos con variantes se toman de la variante, no de la lista común).
+PER_VARIANT_ATTRIBUTES = ('SELLER_SKU', 'GTIN')
 # Medidas del paquete (Mercado Envíos las necesita para calcular el envío).
 PACKAGE_ATTRIBUTES = {'SELLER_PACKAGE_LENGTH': ('package_length', 'cm'),
                       'SELLER_PACKAGE_WIDTH': ('package_width', 'cm'),
                       'SELLER_PACKAGE_HEIGHT': ('package_height', 'cm'),
                       'SELLER_PACKAGE_WEIGHT': ('package_weight', 'g')}
+# Atributo de Odoo (nombre normalizado) -> atributo de ML, cuando el nombre no basta.
+VARIATION_SYNONYMS = {'color': 'COLOR', 'talla': 'SIZE', 'tamano': 'SIZE', 'largo': 'LENGTH', 'dientes': 'TEETH_NUMBER',
+                      'diametro tubo': 'DIAMETER', 'material': 'MATERIAL', 'modelo': 'MODEL'}
+
+
+def _norm(text):
+    text = unicodedata.normalize('NFKD', text or '').encode('ascii', 'ignore').decode('ascii')
+    return ' '.join(text.lower().split())
 
 
 class OutsideMlPublish(models.TransientModel):
@@ -40,14 +55,14 @@ class OutsideMlPublish(models.TransientModel):
     _description = 'Publicar producto en Mercado Libre'
 
     product_tmpl_id = fields.Many2one('product.template', string='Producto', required=True, readonly=True)
-    product_id = fields.Many2one('product.product', compute='_compute_product_id')
     connection_id = fields.Many2one(
         'ucc.connection', string='Conexión', domain="[('channel', '=', 'mercadolibre')]",
         default=lambda self: self._default_connection())
-    site_id = fields.Char(related='connection_id.mercadolibre_site_id', string='Sitio')
     currency_code = fields.Char(string='Moneda', readonly=True)
+    is_multi = fields.Boolean(string='Con variantes', readonly=True)
 
-    title = fields.Char(string='Título', help='Máximo 60 caracteres. Sin marca de otros ni palabras como "oferta".')
+    title = fields.Char(string='Título', help='Máximo 60 caracteres. En productos con variantes es el nombre común '
+                                              '(family_name) de todas; ML muestra cada una con su color, talla...')
     title_length = fields.Integer(compute='_compute_title_length', string='Caracteres')
     category_id = fields.Char(string='Categoría ML', help='ID de categoría de Mercado Libre (p. ej. MLC1234).')
     category_name = fields.Char(string='Nombre de la categoría', readonly=True)
@@ -68,18 +83,14 @@ class OutsideMlPublish(models.TransientModel):
                                   help='Por defecto, el peso del producto en Odoo.')
     condition = fields.Selection([('new', 'Nuevo'), ('used', 'Usado')], string='Condición', default='new',
                                  required=True)
-    price = fields.Float(string='Precio', digits=(16, 2),
-                         help='Precio con IVA según la conexión (tarifa o precio de venta). Si lo cambia aquí, el '
-                              'próximo envío de precios de Odoo lo reemplaza.')
-    available_quantity = fields.Integer(string='Stock a publicar',
-                                        help='Stock libre de la ubicación de la conexión (WH/Stock).')
     description = fields.Text(string='Descripción', help='Texto plano: Mercado Libre no acepta HTML, enlaces, '
                                                          'correos ni teléfonos.')
-    image_count = fields.Integer(string='Imágenes', compute='_compute_image_count')
     attribute_ids = fields.One2many('outside.ml.publish.attribute', 'wizard_id', string='Atributos')
+    variant_ids = fields.One2many('outside.ml.publish.variant', 'wizard_id', string='Variantes')
+    mapping_ids = fields.One2many('outside.ml.publish.mapping', 'wizard_id', string='Atributos de variación')
+    option_ids = fields.One2many('outside.ml.publish.mapping.option', 'wizard_id')
     use_family_name = fields.Boolean(
         string='Usar family_name', help='Vendedores con "User Products": ML pide family_name en vez de title.')
-    picture_ids_json = fields.Text(string='Imágenes subidas', readonly=True)
     result = fields.Text(string='Resultado', readonly=True)
     result_ok = fields.Boolean(readonly=True)
     result_success = fields.Text(compute='_compute_result_parts')
@@ -93,11 +104,6 @@ class OutsideMlPublish(models.TransientModel):
         authorized = connections.filtered('mercadolibre_refresh_token')
         return (authorized or connections)[:1]
 
-    @api.depends('product_tmpl_id')
-    def _compute_product_id(self):
-        for wizard in self:
-            wizard.product_id = wizard.product_tmpl_id.product_variant_ids[:1]
-
     @api.depends('result', 'result_ok')
     def _compute_result_parts(self):
         for wizard in self:
@@ -108,29 +114,6 @@ class OutsideMlPublish(models.TransientModel):
     def _compute_title_length(self):
         for wizard in self:
             wizard.title_length = len(wizard.title or '')
-
-    @api.depends('product_tmpl_id')
-    def _compute_image_count(self):
-        for wizard in self:
-            wizard.image_count = len(wizard._image_sources())
-
-    def _image_sources(self):
-        """[(nombre, valor base64)] de la imagen principal y las adicionales (máx. 10). Se leen sin bin_size: el
-        cliente web lo pone en el contexto y entonces un campo binario devuelve su tamaño ('45.2 Kb'), no los datos."""
-        self.ensure_one()
-        template = self.product_tmpl_id.with_context(bin_size=False)
-        code = template.default_code or template.id
-        sources = []
-        if template.image_1920:
-            sources.append(('%s.jpg' % code, template.image_1920))
-        for extra in template.product_template_image_ids.sorted('sequence'):
-            if extra.image_1920:
-                sources.append(('%s-%s.jpg' % (code, extra.id), extra.image_1920))
-        return sources[:MAX_PICTURES]
-
-    def _images(self):
-        """[(nombre, bytes)] de las imágenes a subir."""
-        return [(name, base64.b64decode(value)) for name, value in self._image_sources()]
 
     def _brand_name(self):
         template = self.product_tmpl_id
@@ -157,33 +140,55 @@ class OutsideMlPublish(models.TransientModel):
     def _prepare(self):
         """Rellena el asistente desde el producto y la conexión y sugiere la categoría."""
         self.ensure_one()
-        connection, product = self.connection_id, self.product_id
+        connection, template = self.connection_id, self.product_tmpl_id
         if not connection:
             raise UserError(_('No hay ninguna conexión de Mercado Libre.'))
-        if connection._external_id_for(product):
-            raise UserError(_('Este producto ya está vinculado a la publicación %s en "%s".',
-                              connection._external_id_for(product), connection.name))
-        if not product.default_code:
-            raise UserError(_('El producto no tiene referencia interna: es el SKU con el que se vincula a ML.'))
+        variants = template.product_variant_ids
+        missing_code = variants.filtered(lambda v: not v.default_code)
+        if missing_code:
+            raise UserError(_('Sin referencia interna (es el SKU con el que se vincula a ML): %s',
+                              ', '.join(missing_code.mapped('display_name'))))
+        pending = variants.filtered(lambda v: not connection._external_id_for(v))
+        if not pending:
+            raise UserError(_('Todas las variantes de este producto ya están vinculadas a Mercado Libre.'))
         currency = SITE_CURRENCY.get(connection.mercadolibre_site_id or 'MLC', 'CLP')
+        is_multi = len(variants) > 1
         vals = {
             'currency_code': currency,
-            'title': (self.product_tmpl_id.name or '')[:TITLE_MAX],
+            'is_multi': is_multi,
+            # Con variantes, User Products: family_name obligatorio.
+            'use_family_name': is_multi,
+            'title': (template.name or '')[:TITLE_MAX],
             'description': self._plain_description(),
-            'available_quantity': connection._mercadolibre_stock_quantity(product),
+            'shipping_mode': self._preferred_shipping_mode(connection),
         }
-        price_error = False
-        try:
-            vals['price'] = connection._mercadolibre_price(product, currency)
-        except UserError as error:
-            price_error = str(error)
-        vals['shipping_mode'] = self._preferred_shipping_mode(connection)
-        if product.weight:
-            vals['package_weight'] = round(product.weight * 1000)
+        weight = max(variants.mapped('weight') or [0])
+        if weight:
+            vals['package_weight'] = round(weight * 1000)
         self.write(vals)
+        errors = []
+        lines = []
+        for variant in variants:
+            linked = connection._external_id_for(variant)
+            quantity = connection._mercadolibre_stock_quantity(variant)
+            price = 0.0
+            try:
+                price = connection._mercadolibre_price(variant, currency)
+            except UserError as error:
+                errors.append(str(error))
+            lines.append({
+                'wizard_id': self.id,
+                'product_id': variant.id,
+                'price': price,
+                'available_quantity': quantity,
+                'publish': not linked and quantity >= 1,
+                'item_id': linked or False,
+                'item_status': _('Ya vinculada') if linked else False,
+            })
+        self.env['outside.ml.publish.variant'].create(lines)
         self._suggest_categories()
-        if price_error:
-            self.result = price_error
+        if errors:
+            self.result = '\n'.join(sorted(set(errors)))
 
     @api.model
     def _preferred_shipping_mode(self, connection):
@@ -248,7 +253,7 @@ class OutsideMlPublish(models.TransientModel):
         self._load_attributes()
 
     def _attribute_default(self, attr_id):
-        product = self.product_id
+        product = self.variant_ids[:1].product_id
         return {
             'BRAND': self._brand_name(),
             'MODEL': self._model_name(),
@@ -263,34 +268,45 @@ class OutsideMlPublish(models.TransientModel):
         self.attribute_ids.unlink()
         attributes = self._client()._call('GET', '/categories/%s/attributes' % self.category_id) or []
         by_id = {a.get('id'): a for a in attributes}
+        if self.is_multi:
+            self._load_mappings(attributes)
+        mapped = set(self.mapping_ids.mapped('option_id.ml_id'))
         wanted = []
         for attribute in attributes:
             tags = attribute.get('tags') or {}
-            if tags.get('read_only') or tags.get('hidden') or tags.get('fixed'):
+            if tags.get('read_only') or tags.get('hidden') or tags.get('fixed') or attribute.get('id') in mapped:
                 continue
             required = bool(tags.get('required') or tags.get('catalog_required'))
             if required or tags.get('conditional_required') or attribute.get('id') in USUAL_ATTRIBUTES:
                 wanted.append((attribute, required, bool(tags.get('conditional_required'))))
         # Sin código de barras: ML pide el motivo (EMPTY_GTIN_REASON) cuando exige GTIN.
-        if not self.product_id.barcode and 'GTIN' in by_id and 'EMPTY_GTIN_REASON' in by_id \
+        without_barcode = any(not v.barcode for v in self.variant_ids.product_id)
+        if without_barcode and 'GTIN' in by_id and 'EMPTY_GTIN_REASON' in by_id \
                 and not any(a.get('id') == 'EMPTY_GTIN_REASON' for a, _r, _c in wanted):
             wanted.append((by_id['EMPTY_GTIN_REASON'], False, True))
         Line = self.env['outside.ml.publish.attribute']
         for sequence, (attribute, required, conditional) in enumerate(wanted):
             attr_id = attribute.get('id')
+            per_variant = self.is_multi and attr_id in PER_VARIANT_ATTRIBUTES
             units = ', '.join(u.get('name') or u.get('id') for u in attribute.get('allowed_units') or [])
+            hint = _('Unidades: %s (p. ej. "675 g")', units) if units else (attribute.get('hint') or '')
+            if per_variant:
+                hint = _('Se toma de cada variante')
             line = Line.create({
                 'wizard_id': self.id,
                 'sequence': (0 if required else 100) + sequence,
                 'attr_id': attr_id,
                 'name': attribute.get('name') or attr_id,
-                'required': required,
+                'required': required and not per_variant,
                 'conditional': conditional,
+                'per_variant': per_variant,
                 'value_type': attribute.get('value_type') or '',
-                'hint': _('Unidades: %s (p. ej. "675 g")', units) if units else (attribute.get('hint') or ''),
+                'hint': hint,
                 'value_ids': [(0, 0, {'ml_id': str(v.get('id')), 'name': v.get('name') or str(v.get('id'))})
                               for v in attribute.get('values') or [] if v.get('id')],
             })
+            if per_variant:
+                continue
             name, value_ml_id = kept.get(attr_id, ('', ''))
             value = line.value_ids.filtered(lambda v: v.ml_id == value_ml_id)[:1] if value_ml_id else False
             if value:
@@ -298,6 +314,39 @@ class OutsideMlPublish(models.TransientModel):
             else:
                 line.value_name = name or self._attribute_default(attr_id)
                 line._match_value()
+
+    def _load_mappings(self, attributes):
+        """Atributos de Odoo que generan variantes -> atributo de ML de la categoría (sugerido por nombre)."""
+        self.ensure_one()
+        kept = {m.odoo_attribute_id.id: m.option_id.ml_id for m in self.mapping_ids}
+        self.mapping_ids.unlink()
+        self.option_ids.unlink()
+        options = []
+        for attribute in attributes:
+            tags = attribute.get('tags') or {}
+            if tags.get('read_only') or tags.get('hidden') or tags.get('fixed') or not attribute.get('id'):
+                continue
+            variation = bool(tags.get('allow_variations') or tags.get('variation_attribute'))
+            options.append({'wizard_id': self.id, 'ml_id': attribute['id'],
+                            'name': '%s%s' % (attribute.get('name') or attribute['id'],
+                                              _(' (variación)') if variation else ''),
+                            'variation': variation, 'plain_name': attribute.get('name') or ''})
+        Option = self.env['outside.ml.publish.mapping.option']
+        created = Option.create(options)
+        by_ml_id = {o.ml_id: o for o in created}
+        by_name = {_norm(o.plain_name): o for o in created}
+        lines = self.product_tmpl_id.attribute_line_ids.filtered(
+            lambda l: l.attribute_id.create_variant != 'no_variant' and len(l.value_ids) > 1)
+        for line in lines:
+            attribute = line.attribute_id
+            option = by_ml_id.get(kept.get(attribute.id)) \
+                or by_name.get(_norm(attribute.name)) \
+                or by_ml_id.get(VARIATION_SYNONYMS.get(_norm(attribute.name), ''))
+            self.env['outside.ml.publish.mapping'].create({
+                'wizard_id': self.id,
+                'odoo_attribute_id': attribute.id,
+                'option_id': option.id if option else False,
+            })
 
     def _shipping_payload(self):
         shipping = {'mode': self.shipping_mode, 'local_pick_up': False,
@@ -333,39 +382,45 @@ class OutsideMlPublish(models.TransientModel):
         image.save(out, format='JPEG', quality=92)
         return out.getvalue()
 
-    def _upload_pictures(self):
-        """Sube las imágenes del producto a ML (una vez por asistente): ids de imagen."""
-        self.ensure_one()
-        if self.picture_ids_json:
-            return json.loads(self.picture_ids_json)
+    def _upload_picture(self, name, data):
+        """Sube una imagen a ML: su id."""
         connection = self.connection_id
         token = connection._mercadolibre_token()
-        ids = []
-        for name, data in self._images():
-            try:
-                data = self._to_jpeg(data)
-            except Exception as error:  # imagen ilegible: se sube tal cual y ML decide
-                _logger.info('No se pudo convertir %s a JPEG: %s', name, error)
-            for attempt in range(3):
-                response = requests.post(API + '/pictures/items/upload', timeout=60,
-                                         headers={'Authorization': 'Bearer %s' % token},
-                                         files={'file': (name, data, guess_mimetype(data) or 'image/jpeg')})
-                if response.status_code == 401 and not attempt:
-                    token = connection._mercadolibre_token(force=True)
-                    continue
-                if response.status_code >= 500 and attempt < 2:
-                    time.sleep(2)
-                    continue
-                break
-            if response.status_code >= 400:
-                raise UserError(_('Mercado Libre rechazó la imagen %s: %s', name, error_message(response)))
-            ids.append(response.json().get('id'))
-        if not ids:
-            raise UserError(_('El producto no tiene imágenes: Mercado Libre exige al menos una.'))
-        self.picture_ids_json = json.dumps(ids)
-        return ids
+        try:
+            data = self._to_jpeg(data)
+        except Exception as error:  # imagen ilegible: se sube tal cual y ML decide
+            _logger.info('No se pudo convertir %s a JPEG: %s', name, error)
+        for attempt in range(3):
+            response = requests.post(API + '/pictures/items/upload', timeout=60,
+                                     headers={'Authorization': 'Bearer %s' % token},
+                                     files={'file': (name, data, guess_mimetype(data) or 'image/jpeg')})
+            if response.status_code == 401 and not attempt:
+                token = connection._mercadolibre_token(force=True)
+                continue
+            if response.status_code >= 500 and attempt < 2:
+                time.sleep(2)
+                continue
+            break
+        if response.status_code >= 400:
+            raise UserError(_('Mercado Libre rechazó la imagen %s: %s', name, error_message(response)))
+        return response.json().get('id')
 
-    def _payload(self):
+    def _common_attributes(self, exclude):
+        """Atributos comunes a todas las variantes (lista de la pestaña Atributos + paquete)."""
+        attributes, package = [], {}
+        for attr_id, (fname, unit) in PACKAGE_ATTRIBUTES.items():
+            if self[fname] > 0:
+                package[attr_id] = '%s %s' % (('%.1f' % self[fname]).rstrip('0').rstrip('.'), unit)
+        attributes += [{'id': attr_id, 'value_name': value} for attr_id, value in package.items()]
+        skip = set(package) | set(exclude)
+        for line in self.attribute_ids.filtered(lambda line: line.attr_id not in skip and not line.per_variant):
+            if line.value_id and (not line.value_name or line.value_name == line.value_id.name):
+                attributes.append({'id': line.attr_id, 'value_id': line.value_id.ml_id})
+            elif line.value_name:
+                attributes.append({'id': line.attr_id, 'value_name': line.value_name.strip()})
+        return attributes
+
+    def _check(self):
         self.ensure_one()
         if not self.category_id:
             raise UserError(_('Elija la categoría de Mercado Libre.'))
@@ -373,45 +428,55 @@ class OutsideMlPublish(models.TransientModel):
             raise UserError(_('Escriba el título.'))
         if len(self.title) > TITLE_MAX:
             raise UserError(_('El título tiene %s caracteres; el máximo es %s.', len(self.title), TITLE_MAX))
-        if self.price <= 0:
-            raise UserError(_('El precio debe ser mayor que cero.'))
-        if self.available_quantity < 1:
-            raise UserError(_('Sin stock en la ubicación de la conexión: Mercado Libre exige al menos 1 unidad.'))
-        missing = self.attribute_ids.filtered(lambda line: line.required and not line.value_id and not line.value_name)
+        missing = self.attribute_ids.filtered(
+            lambda line: line.required and not line.value_id and not line.value_name)
         if missing:
             raise UserError(_('Faltan atributos obligatorios: %s', ', '.join(missing.mapped('name'))))
-        attributes = []
-        package = {}
-        for attr_id, (fname, unit) in PACKAGE_ATTRIBUTES.items():
-            if self[fname] > 0:
-                package[attr_id] = '%s %s' % (('%.1f' % self[fname]).rstrip('0').rstrip('.'), unit)
-        attributes += [{'id': attr_id, 'value_name': value} for attr_id, value in package.items()]
-        for line in self.attribute_ids.filtered(lambda line: line.attr_id not in package):
-            if line.value_id and (not line.value_name or line.value_name == line.value_id.name):
-                attributes.append({'id': line.attr_id, 'value_id': line.value_id.ml_id})
-            elif line.value_name:
-                attributes.append({'id': line.attr_id, 'value_name': line.value_name.strip()})
-        price = self.price
+        to_publish = self.variant_ids.filtered(lambda v: v.publish and not v.item_id)
+        if not to_publish:
+            raise UserError(_('Marque al menos una variante para publicar.'))
+        for line in to_publish:
+            if line.price <= 0:
+                raise UserError(_('%s: el precio debe ser mayor que cero.', line.product_id.display_name))
+            if line.available_quantity < 1:
+                raise UserError(_('%s: sin stock; Mercado Libre exige al menos 1 unidad.',
+                                  line.product_id.display_name))
+        return to_publish
+
+    def _payload(self, line, pictures):
+        """El ítem de una variante."""
+        self.ensure_one()
+        variant = line.product_id
+        mapped = {m.option_id.ml_id for m in self.mapping_ids if m.option_id}
+        attributes = self._common_attributes(exclude=mapped)
+        if self.is_multi:
+            attributes.append({'id': 'SELLER_SKU', 'value_name': variant.default_code})
+            gtin_line = self.attribute_ids.filtered(lambda a: a.attr_id == 'GTIN')
+            if variant.barcode and gtin_line:
+                attributes.append({'id': 'GTIN', 'value_name': variant.barcode})
+                attributes = [a for a in attributes if a['id'] != 'EMPTY_GTIN_REASON']
+        attributes += line._variation_attributes()
+        price = line.price
         if self.currency_code in self.connection_id._MERCADOLIBRE_ZERO_DECIMALS:
             price = int(round(price))
+        name = ('%s %s' % (self.title, line.name_suffix)).strip() if line.name_suffix else self.title
         payload = {
             'category_id': self.category_id,
             'price': price,
             'currency_id': self.currency_code,
-            'available_quantity': self.available_quantity,
+            'available_quantity': line.available_quantity,
             'buying_mode': 'buy_it_now',
             'listing_type_id': self.listing_type_id,
             'condition': self.condition,
             'shipping': self._shipping_payload(),
-            'pictures': [{'id': pid} for pid in self._upload_pictures()],
+            'pictures': [{'id': pid} for pid in pictures],
             'attributes': attributes,
         }
-        payload['family_name' if self.use_family_name else 'title'] = self.title
+        payload['family_name' if self.use_family_name else 'title'] = name[:TITLE_MAX]
         return payload
 
     def _send_item(self, path, payload):
-        """POST de un ítem ('/items/validate' o '/items'): la respuesta, o MercadoLibreError con cada causa y su
-        tipo (error/warning) y código, para distinguir lo que bloquea de lo que solo avisa."""
+        """POST de un ítem: la respuesta, o MercadoLibreError con cada causa y su tipo (error/warning) y código."""
         connection = self.connection_id
         token = connection._mercadolibre_token()
         for attempt in range(2):
@@ -448,50 +513,6 @@ class OutsideMlPublish(models.TransientModel):
             payload['family_name'] = payload.pop('title')
             return self._send_item(path, payload)
 
-    def _validate(self, payload):
-        """POST /items/validate: no crea nada."""
-        self._send_with_family_name('/items/validate', payload)
-        return payload
-
-    def _shipping_diagnostic(self, error):
-        """Ante un error de envío: los modos de envío de la cuenta y el envío de una publicación ya vinculada."""
-        text = str(error)
-        if not any(word in text for word in ('me1', 'me2', 'shipping', 'dimension')):
-            return ''
-        connection, lines = self.connection_id, []
-        try:
-            client = self._client()
-            prefs = client._call('GET', '/users/%s/shipping_preferences' % int(connection.mercadolibre_user_id)) or {}
-            lines.append(_('Modos de envío de la cuenta: %s', ', '.join(prefs.get('modes') or []) or '-'))
-            lines.append(_('Envío enviado: %s', json.dumps(self._shipping_payload())))
-            params = {'category_id': self.category_id, 'item_price': self.price}
-            if self._dimensions():
-                params['dimensions'] = self._dimensions()
-            try:
-                modes = client._call('GET', '/users/%s/shipping_modes' % int(connection.mercadolibre_user_id),
-                                     params=params) or []
-                lines.append(_('Modos que ML permite para esta categoría/medidas/precio: %s', ', '.join(
-                    '%s%s' % (m.get('mode'), ' (%s)' % ', '.join(sorted(m.get('shipping_attributes') or {}))
-                              if m.get('shipping_attributes') else '') for m in modes) or '-'))
-            except MercadoLibreError as modes_error:
-                lines.append(_('Modos por categoría no disponibles: %s', modes_error))
-            link = self.env['ucc.record.link'].sudo().search(
-                [('connection_id', '=', connection.id), ('model', '=', 'product.product')], limit=1)
-            if link:
-                item_id = link.external_id.partition(':')[0]
-                item = client.get_item(item_id)
-                shipping = item.get('shipping') or {}
-                package = {a.get('id'): a.get('value_name') for a in item.get('attributes') or []
-                           if (a.get('id') or '').startswith('SELLER_PACKAGE')}
-                lines.append(_('Publicación vinculada %(item)s: modo %(mode)s, logística %(logistic)s, envío gratis '
-                               '%(free)s, dimensiones %(dims)s, paquete %(pkg)s', item=item_id,
-                               mode=shipping.get('mode'), logistic=shipping.get('logistic_type'),
-                               free=shipping.get('free_shipping'), dims=shipping.get('dimensions'),
-                               pkg=package or '-'))
-        except Exception as diag_error:  # solo informativo: nunca tapa el error original
-            lines.append(_('Diagnóstico de envío no disponible: %s', diag_error))
-        return '\n\n' + '\n'.join(lines)
-
     # --- botones -----------------------------------------------------------------------------------------
 
     def action_suggest(self):
@@ -511,50 +532,57 @@ class OutsideMlPublish(models.TransientModel):
             raise UserError(_('Mercado Libre no reconoce la categoría: %s', error)) from error
         return self._reopen()
 
-    def action_validate(self):
-        self.ensure_one()
-        try:
-            self._validate(self._payload())
-        except (MercadoLibreError, UserError) as error:
-            self.write({'result': _('Mercado Libre la rechazaría:\n%s', error) + self._shipping_diagnostic(error),
-                        'result_ok': False})
-        else:
-            self.write({'result': _('Validación correcta: Mercado Libre aceptaría esta publicación.'),
-                        'result_ok': True})
-        return self._reopen()
-
     def action_publish(self):
+        """Crea una publicación por variante marcada (sin /items/validate previo; si ML rechaza un ítem no se crea
+        nada para esa variante y se sigue con las demás)."""
         self.ensure_one()
-        connection, product = self.connection_id, self.product_id
-        if connection._external_id_for(product):
-            raise UserError(_('Este producto ya está vinculado a %s.', connection._external_id_for(product)))
-        client = self._client()
-        try:
-            # Sin /items/validate previo: con vendedores User Products la validación responde
-            # 'User has not mode me1' aunque el envío sea me2. Si ML rechaza el POST no se crea nada.
-            item = self._send_with_family_name('/items', self._payload())
-        except MercadoLibreError as error:
-            self.write({'result': _('Mercado Libre rechazó la publicación:\n%s', error) + self._shipping_diagnostic(error),
-                        'result_ok': False})
-            return self._reopen()
-        item_id = item.get('id')
-        if not item_id:
-            raise UserError(_('Mercado Libre no devolvió el ID de la publicación: %s', item))
-        connection._bind(product, item_id)
-        notes = []
-        if self.description:
+        to_publish = self._check()
+        connection, client = self.connection_id, self._client()
+        uploaded = {}  # imagen (modelo, id) -> id en ML: cada imagen se sube una sola vez
+        done, failed = [], []
+        for line in to_publish:
             try:
-                client._call('POST', '/items/%s/description' % item_id, json={'plain_text': self.description})
-            except MercadoLibreError as error:
-                notes.append(_('La descripción no se pudo agregar: %s', error))
-        permalink = item.get('permalink') or ''
-        body = _('Publicado en Mercado Libre (%(conn)s): %(item)s, %(status)s. %(link)s', conn=connection.name,
-                 item=item_id, status=item.get('status') or '', link=permalink)
-        self.product_tmpl_id.message_post(body='\n'.join([body] + notes))
-        _logger.info('Producto %s publicado en Mercado Libre: %s', product.display_name, item_id)
-        message = _('Publicado: %s (%s).', item_id, item.get('status') or '')
-        if notes:
-            message += ' ' + ' '.join(notes)
+                pictures = []
+                for key, name, value in line._image_sources():
+                    if key not in uploaded:
+                        uploaded[key] = self._upload_picture(name, base64.b64decode(value))
+                    pictures.append(uploaded[key])
+                if not pictures:
+                    raise UserError(_('Sin imágenes: Mercado Libre exige al menos una.'))
+                item = self._send_with_family_name('/items', self._payload(line, pictures))
+            except (MercadoLibreError, UserError) as error:
+                line.write({'item_status': _('Error'), 'error': str(error)})
+                failed.append(line)
+                continue
+            item_id = item.get('id')
+            connection._bind(line.product_id, item_id)
+            note = ''
+            if self.description:
+                try:
+                    client._call('POST', '/items/%s/description' % item_id, json={'plain_text': self.description})
+                except MercadoLibreError as error:
+                    note = _('La descripción no se pudo agregar: %s', error)
+            line.write({'item_id': item_id, 'item_status': item.get('status') or '', 'publish': False,
+                        'permalink': item.get('permalink') or '', 'error': note or False})
+            done.append(line)
+            # Lo publicado y vinculado queda guardado aunque falle una variante posterior.
+            self.env.cr.commit()
+        if done:
+            body = _('Publicado en Mercado Libre (%s):', connection.name) + '\n' + '\n'.join(
+                '%s: %s %s %s' % (line.product_id.display_name, line.item_id, line.item_status, line.permalink or '')
+                for line in done)
+            self.product_tmpl_id.message_post(body=body)
+            _logger.info('Publicado en Mercado Libre: %s', ', '.join(line.item_id for line in done))
+        if failed or any(line.error for line in done):
+            self.write({
+                'result': _('Publicadas: %(done)s. Con error: %(failed)s. Vea la columna Resultado de cada variante.',
+                            done=len(done), failed=len(failed)),
+                'result_ok': not failed,
+            })
+            return self._reopen()
+        permalink = done[0].permalink if len(done) == 1 else ''
+        message = _('Publicadas %s publicaciones en Mercado Libre.', len(done)) if len(done) > 1 else \
+            _('Publicado: %s (%s).', done[0].item_id, done[0].item_status)
         # display_notification pone cada enlace en un %s del mensaje.
         message = message.replace('%', '%%') + (' %s' if permalink else '')
         return {
@@ -563,12 +591,101 @@ class OutsideMlPublish(models.TransientModel):
             'params': {
                 'title': _('Mercado Libre'),
                 'message': message,
-                'type': 'warning' if notes else 'success',
-                'sticky': bool(notes),
+                'type': 'success',
                 'links': [{'label': _('Ver publicación'), 'url': permalink}] if permalink else [],
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
+
+
+class OutsideMlPublishVariant(models.TransientModel):
+    _name = 'outside.ml.publish.variant'
+    _description = 'Variante a publicar en Mercado Libre'
+
+    wizard_id = fields.Many2one('outside.ml.publish', required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.product', string='Variante', required=True, readonly=True)
+    default_code = fields.Char(related='product_id.default_code', string='SKU')
+    values_text = fields.Char(string='Valores', compute='_compute_values_text')
+    name_suffix = fields.Char(string='Agregado al nombre', compute='_compute_values_text',
+                              help='Valores de atributos sin equivalente en ML: se agregan al nombre.')
+    publish = fields.Boolean(string='Publicar')
+    price = fields.Float(string='Precio', digits=(16, 2))
+    available_quantity = fields.Integer(string='Stock')
+    image_count = fields.Integer(string='Imágenes', compute='_compute_image_count')
+    item_id = fields.Char(string='Publicación ML', readonly=True)
+    item_status = fields.Char(string='Estado', readonly=True)
+    permalink = fields.Char(string='Enlace', readonly=True)
+    error = fields.Text(string='Resultado', readonly=True)
+
+    @api.depends('product_id', 'wizard_id.mapping_ids.option_id')
+    def _compute_values_text(self):
+        for line in self:
+            values = line.product_id.product_template_attribute_value_ids
+            line.values_text = ', '.join(values.mapped('name'))
+            unmapped = line.wizard_id.mapping_ids.filtered(lambda m: not m.option_id).odoo_attribute_id
+            line.name_suffix = ' '.join(values.filtered(lambda v: v.attribute_id in unmapped).mapped('name'))
+
+    @api.depends('product_id')
+    def _compute_image_count(self):
+        for line in self:
+            line.image_count = len(line._image_sources())
+
+    def _image_sources(self):
+        """[(clave, nombre, base64)]: la imagen de la variante y luego las del producto (website_sale _get_images),
+        máx. 10. Sin bin_size: con él un binario devuelve su tamaño ('45.2 Kb'), no los datos."""
+        self.ensure_one()
+        variant = self.product_id.with_context(bin_size=False)
+        records = variant._get_images() if hasattr(variant, '_get_images') else [variant]
+        sources, seen = [], set()
+        for record in records:
+            record = record.with_context(bin_size=False)
+            value = record.image_1920
+            if not value:
+                continue
+            # La imagen principal de una variante sin imagen propia es la del producto: misma clave para no repetirla.
+            if record._name == 'product.product' and not record.image_variant_1920:
+                key = ('product.template', record.product_tmpl_id.id)
+            else:
+                key = (record._name, record.id)
+            if key in seen:
+                continue
+            seen.add(key)
+            sources.append((key, '%s-%s-%s.jpg' % (variant.default_code or variant.id, key[0], key[1]), value))
+        return sources[:MAX_PICTURES]
+
+    def _variation_attributes(self):
+        """Atributos de variación de ML de esta variante, desde sus valores de Odoo."""
+        self.ensure_one()
+        attributes = []
+        for mapping in self.wizard_id.mapping_ids.filtered('option_id'):
+            value = self.product_id.product_template_attribute_value_ids.filtered(
+                lambda v: v.attribute_id == mapping.odoo_attribute_id)[:1]
+            if value:
+                attributes.append({'id': mapping.option_id.ml_id, 'value_name': value.name})
+        return attributes
+
+
+class OutsideMlPublishMappingOption(models.TransientModel):
+    _name = 'outside.ml.publish.mapping.option'
+    _description = 'Atributo de ML disponible para variaciones'
+    _order = 'variation desc, name'
+
+    wizard_id = fields.Many2one('outside.ml.publish', required=True, ondelete='cascade')
+    ml_id = fields.Char(required=True)
+    name = fields.Char(required=True)
+    plain_name = fields.Char()
+    variation = fields.Boolean()
+
+
+class OutsideMlPublishMapping(models.TransientModel):
+    _name = 'outside.ml.publish.mapping'
+    _description = 'Atributo de Odoo -> atributo de ML'
+
+    wizard_id = fields.Many2one('outside.ml.publish', required=True, ondelete='cascade')
+    odoo_attribute_id = fields.Many2one('product.attribute', string='Atributo en Odoo', readonly=True)
+    option_id = fields.Many2one('outside.ml.publish.mapping.option', string='Atributo en Mercado Libre',
+                                domain="[('wizard_id', '=', wizard_id)]",
+                                help='Vacío: el valor se agrega al nombre y esa variante se publica aparte.')
 
 
 class OutsideMlPublishCategory(models.TransientModel):
@@ -598,6 +715,7 @@ class OutsideMlPublishAttribute(models.TransientModel):
     required = fields.Boolean(string='Obligatorio', readonly=True)
     conditional = fields.Boolean(string='Según el caso', readonly=True,
                                  help='ML lo exige solo en algunos casos (p. ej. motivo de no tener código de barras).')
+    per_variant = fields.Boolean(string='Por variante', readonly=True)
     value_type = fields.Char(string='Tipo', readonly=True)
     hint = fields.Char(string='Ayuda', readonly=True)
     value_ids = fields.One2many('outside.ml.publish.attribute.value', 'attribute_line_id')
@@ -613,7 +731,7 @@ class OutsideMlPublishAttribute(models.TransientModel):
 
     def _match_value(self):
         """Si el texto coincide con un valor de la lista de ML, usa ese valor."""
-        for line in self.filtered(lambda l: l.value_name and l.value_ids):
+        for line in self.filtered(lambda line: line.value_name and line.value_ids):
             match = line.value_ids.filtered(lambda v: v.name.strip().lower() == line.value_name.strip().lower())[:1]
             if match:
                 line.value_id = match
