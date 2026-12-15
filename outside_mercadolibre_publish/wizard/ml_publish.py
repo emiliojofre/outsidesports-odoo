@@ -93,20 +93,25 @@ class OutsideMlPublish(models.TransientModel):
     @api.depends('product_tmpl_id')
     def _compute_image_count(self):
         for wizard in self:
-            wizard.image_count = len(wizard._images())
+            wizard.image_count = len(wizard._image_sources())
 
-    def _images(self):
-        """[(nombre, bytes)] de la imagen principal y las adicionales del producto (máx. 10)."""
+    def _image_sources(self):
+        """[(nombre, valor base64)] de la imagen principal y las adicionales (máx. 10). Se leen sin bin_size: el
+        cliente web lo pone en el contexto y entonces un campo binario devuelve su tamaño ('45.2 Kb'), no los datos."""
         self.ensure_one()
-        template = self.product_tmpl_id
-        images = []
+        template = self.product_tmpl_id.with_context(bin_size=False)
+        code = template.default_code or template.id
+        sources = []
         if template.image_1920:
-            images.append(('%s.jpg' % (template.default_code or template.id), base64.b64decode(template.image_1920)))
+            sources.append(('%s.jpg' % code, template.image_1920))
         for extra in template.product_template_image_ids.sorted('sequence'):
             if extra.image_1920:
-                images.append(('%s-%s.jpg' % (template.default_code or template.id, extra.id),
-                               base64.b64decode(extra.image_1920)))
-        return images[:MAX_PICTURES]
+                sources.append(('%s-%s.jpg' % (code, extra.id), extra.image_1920))
+        return sources[:MAX_PICTURES]
+
+    def _images(self):
+        """[(nombre, bytes)] de las imágenes a subir."""
+        return [(name, base64.b64decode(value)) for name, value in self._image_sources()]
 
     def _brand_name(self):
         template = self.product_tmpl_id
