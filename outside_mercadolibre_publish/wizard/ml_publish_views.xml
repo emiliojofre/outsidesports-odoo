@@ -19,6 +19,8 @@
                         <field name="title_length"/>
                         <field name="listing_type_id"/>
                         <field name="condition"/>
+                        <field name="shipping_mode"/>
+                        <field name="free_shipping" invisible="shipping_mode != 'me2'"/>
                     </group>
                     <group>
                         <field name="currency_code"/>

@@ -47,6 +47,12 @@ class OutsideMlPublish(models.TransientModel):
     listing_type_id = fields.Selection(
         [('gold_special', 'Clásica'), ('gold_pro', 'Premium')], string='Tipo de publicación',
         default='gold_special', required=True)
+    shipping_mode = fields.Selection(
+        [('me2', 'Mercado Envíos'), ('not_specified', 'A convenir con el comprador')], string='Envío',
+        default='me2', required=True,
+        help='Mercado Envíos (me2) es el habitual. Sobre cierto precio ML exige envío gratis y lo agrega solo.')
+    free_shipping = fields.Boolean(string='Envío gratis',
+                                   help='Si no lo marca, ML lo agrega igual cuando el precio lo hace obligatorio.')
     condition = fields.Selection([('new', 'Nuevo'), ('used', 'Usado')], string='Condición', default='new',
                                  required=True)
     price = fields.Float(string='Precio', digits=(16, 2),
@@ -158,10 +164,23 @@ class OutsideMlPublish(models.TransientModel):
             vals['price'] = connection._mercadolibre_price(product, currency)
         except UserError as error:
             price_error = str(error)
+        vals['shipping_mode'] = self._preferred_shipping_mode(connection)
         self.write(vals)
         self._suggest_categories()
         if price_error:
             self.result = price_error
+
+    @api.model
+    def _preferred_shipping_mode(self, connection):
+        """me2 si la cuenta lo tiene (GET /users/{id}/shipping_preferences), si no 'a convenir'."""
+        try:
+            prefs = connection._mercadolibre_client()._call(
+                'GET', '/users/%s/shipping_preferences' % int(connection.mercadolibre_user_id)) or {}
+        except (MercadoLibreError, ValueError, TypeError) as error:
+            _logger.info('Preferencias de envío de ML no disponibles: %s', error)
+            return 'me2'
+        modes = prefs.get('modes') or []
+        return 'me2' if 'me2' in modes or not modes else 'not_specified'
 
     # --- API ----------------------------------------------------------------------------------------------
 
@@ -322,6 +341,8 @@ class OutsideMlPublish(models.TransientModel):
             'buying_mode': 'buy_it_now',
             'listing_type_id': self.listing_type_id,
             'condition': self.condition,
+            'shipping': {'mode': self.shipping_mode, 'local_pick_up': False,
+                         'free_shipping': bool(self.free_shipping) and self.shipping_mode == 'me2'},
             'pictures': [{'id': pid} for pid in self._upload_pictures()],
             'attributes': attributes,
         }
