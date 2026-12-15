@@ -222,6 +222,26 @@ class UccConnection(models.Model):
     def action_push_stock_prices(self):
         self._refuse_button()
 
+    def _ucc_linked_action(self, model, name):
+        """Open the Odoo records of `model` bound to this connection."""
+        self.ensure_one()
+        ids = self.env['ucc.record.link'].sudo().search(
+            [('connection_id', '=', self.id), ('model', '=', model)]).mapped('res_id')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': name,
+            'res_model': model,
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', ids)],
+            'context': {'create': False},
+        }
+
+    def action_view_linked_products(self):
+        return self._ucc_linked_action('product.product', _('Linked products'))
+
+    def action_view_linked_orders(self):
+        return self._ucc_linked_action('sale.order', _('Imported orders'))
+
     def action_view_jobs(self):
         """Open this connection's background jobs (list / graph / pivot), grouped by state."""
         self.ensure_one()

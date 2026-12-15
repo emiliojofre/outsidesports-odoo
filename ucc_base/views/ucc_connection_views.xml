@@ -19,10 +19,10 @@
             <form>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button class="oe_stat_button" icon="fa-cubes" type="object" name="action_view_jobs">
+                        <button class="oe_stat_button" icon="fa-cubes" type="object" name="action_view_linked_products">
                             <field name="product_count" widget="statinfo" string="Products"/>
                         </button>
-                        <button class="oe_stat_button" icon="fa-shopping-cart" type="object" name="action_view_jobs">
+                        <button class="oe_stat_button" icon="fa-shopping-cart" type="object" name="action_view_linked_orders">
                             <field name="order_count" widget="statinfo" string="Orders"/>
                         </button>
                         <button class="oe_stat_button" icon="fa-tasks" type="object" name="action_view_jobs">
