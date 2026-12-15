@@ -305,7 +305,17 @@ class OutsideMlPublish(models.TransientModel):
         if self.shipping_mode == 'me2':
             # Sin free_methods ML responde 'User has not mode me1' aunque el modo sea me2.
             shipping['free_methods'] = []
+            if self._dimensions():
+                shipping['dimensions'] = self._dimensions()
         return shipping
+
+    def _dimensions(self):
+        """Medidas en el formato de Mercado Envíos: 'altoxanchoxlargo,peso' (cm enteros, gramos)."""
+        values = (self.package_height, self.package_width, self.package_length, self.package_weight)
+        if not all(v > 0 for v in values):
+            return ''
+        height, width, length, weight = (max(1, int(round(v))) for v in values)
+        return '%sx%sx%s,%s' % (height, width, length, weight)
 
     @staticmethod
     def _to_jpeg(data):
@@ -423,6 +433,18 @@ class OutsideMlPublish(models.TransientModel):
             client = self._client()
             prefs = client._call('GET', '/users/%s/shipping_preferences' % int(connection.mercadolibre_user_id)) or {}
             lines.append(_('Modos de envío de la cuenta: %s', ', '.join(prefs.get('modes') or []) or '-'))
+            lines.append(_('Envío enviado: %s', json.dumps(self._shipping_payload())))
+            params = {'category_id': self.category_id, 'item_price': self.price}
+            if self._dimensions():
+                params['dimensions'] = self._dimensions()
+            try:
+                modes = client._call('GET', '/users/%s/shipping_modes' % int(connection.mercadolibre_user_id),
+                                     params=params) or []
+                lines.append(_('Modos que ML permite para esta categoría/medidas/precio: %s', ', '.join(
+                    '%s%s' % (m.get('mode'), ' (%s)' % ', '.join(sorted(m.get('shipping_attributes') or {}))
+                              if m.get('shipping_attributes') else '') for m in modes) or '-'))
+            except MercadoLibreError as modes_error:
+                lines.append(_('Modos por categoría no disponibles: %s', modes_error))
             link = self.env['ucc.record.link'].sudo().search(
                 [('connection_id', '=', connection.id), ('model', '=', 'product.product')], limit=1)
             if link:
