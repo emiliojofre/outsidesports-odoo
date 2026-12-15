@@ -1,0 +1,184 @@
+<!-- Odoo Apps Store listing page for the Odoo Mercado Libre Connector. -->
+<!--
+     Screenshots live beside this file in static/description/ :
+       hero.png            - branded cover banner (the Apps Store main image, tools/hero/hero.html)
+       dashboard.png       - the connector dashboard (also the picture inside the cover)
+       connection-form.png - the connection form, Mercado Libre tab
+       setup-assistant.png - the Mercado Libre setup assistant
+       order-workflow.png  - the Order workflow page (confirm / invoice / pay)
+       jobs-list.png       - the background Jobs list grouped by state
+-->
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h2 class="oe_slogan" style="margin-bottom:0;">Odoo Mercado Libre Connector</h2>
+            <h3 class="oe_slogan" style="color:#875A7B;margin-top:8px;">
+                Mercado Libre orders in Odoo, stock and prices on your listings, shipments reported from Odoo
+            </h3>
+            <p class="oe_mt32" style="text-align:center;">
+                <span class="badge bg-primary" style="font-size:18px;padding:9px 18px;">
+                    Launch price <strong>&euro;199</strong> instead of &euro;299
+                </span>
+            </p>
+            <p class="oe_mt32" style="text-align:center;max-width:760px;margin:24px auto 0;">
+                Sell on Mercado Libre, run the business in Odoo. Link your listings to your Odoo products by
+                SKU, let Odoo keep their stock and prices up to date, and receive every sale in Odoo as soon as
+                Mercado Libre notifies it &mdash; one sales order per cart or per order, its total checked
+                against Mercado Libre's. Ship from Odoo, or print the Mercado Envios label onto the delivery.
+            </p>
+            <p class="oe_mt32" style="text-align:center;">
+                <a class="btn btn-primary" target="_blank" href="https://youtu.be/bVZb9oK58MU">
+                    &#9654;&nbsp; Watch the 2-minute demo
+                </a>
+            </p>
+        </div>
+    </div>
+    <div class="oe_row oe_centeralign"><img class="oe_picture" src="hero.png"/></div>
+    <div class="oe_row oe_centeralign"><img class="oe_picture" src="connection-form.png"/></div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">What it does</h2>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Your listings, linked</h3>
+            <p>Your listings stay Mercado Libre's: Odoo links each one, or each of its variations, to the
+               Odoo product with the same seller SKU. Classic listings with variations and the newer User
+               Products listings are both handled, and a listing Mercado Libre migrates is linked again on its
+               own.</p>
+        </div>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Stock and prices &rarr; Mercado Libre</h3>
+            <p>Odoo pushes the free, on-hand or forecast quantity as your stock changes &mdash; to your own
+               warehouse for multi-origin sellers &mdash; and the price from the sales price or a pricelist,
+               converted to the site currency, tax included by default. Full stock is Mercado Libre's and is
+               never pushed; a price refused by Mercado Libre's price automation is noted on the product.</p>
+        </div>
+    </div>
+    <div class="oe_row oe_spaced">
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Orders &rarr; Odoo</h3>
+            <p>Each sale becomes a sales order &mdash; one per cart (pack) or one per Mercado Libre order, your
+               choice &mdash; with the buyer, the delivery address, the billing document and the shipping cost
+               the buyer paid. Taxes are booked so the total matches Mercado Libre's, and a gap is flagged on
+               the order. Choose which statuses to import; Full orders are optional, and orders flagged as a
+               fraud risk come in without the workflow, marked "do not ship".</p>
+        </div>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Shipping, every mode</h3>
+            <p>When you carry the parcel (Mercado Envios 1 or your own shipping), validating the delivery
+               reports the shipment with its tracking number. When Mercado Libre carries it (Mercado Envios 2,
+               Flex), print its PDF label onto the delivery, follow the shipment status on the order, and
+               optionally validate the Odoo delivery once Mercado Libre reports it shipped.</p>
+        </div>
+    </div>
+    <div class="oe_row oe_centeralign"><img class="oe_picture" src="dashboard.png"/></div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Order automation, your way</h2>
+        <div class="oe_span12">
+            <p class="oe_mt32" style="text-align:center;max-width:760px;margin:16px auto 0;">
+                Decide how far Odoo takes an imported order &mdash; each step cascades into the
+                next, so you switch on exactly what you need:
+            </p>
+            <ul style="max-width:620px;margin:24px auto;font-size:15px;line-height:1.8;">
+                <li><strong>Confirm</strong> the sales order automatically.</li>
+                <li><strong>Invoice</strong> &mdash; confirm, then create and post the invoice.</li>
+                <li><strong>Register payment</strong> &mdash; invoice, then collect it in full on the journal you choose.</li>
+                <li><strong>Report the shipment</strong> &mdash; when you ship it yourself, with its tracking number.</li>
+                <li><strong>Cancellations and refunds</strong> &mdash; an order cancelled on Mercado Libre is
+                    cancelled in Odoo, and a full refund first turns the posted invoices into credit notes (a
+                    partial one is noted on the order). Optionally, an Odoo cancellation is reported to Mercado
+                    Libre as a sale not completed.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="oe_row oe_centeralign"><img class="oe_picture" src="order-workflow.png"/></div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Set up once</h2>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Your own application</h3>
+            <p>In Mercado Libre's developer portal, create an application with the offline access, read and
+               write scopes, enter the redirect and notification addresses Odoo shows you, and subscribe to the
+               order, item and shipment topics. Paste its App ID and secret key, then sign in with your seller
+               account to authorize it (OAuth with PKCE). Your data goes straight from Mercado Libre to your
+               Odoo: no middleware, no third-party server.</p>
+        </div>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Your existing listings</h3>
+            <p>Link your Odoo products to your listings by SKU in one click, in the background for large
+               catalogues, and import the last days of orders without re-running the workflow on them.</p>
+        </div>
+    </div>
+    <div class="oe_row oe_centeralign"><img class="oe_picture" src="setup-assistant.png"/></div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Reliable by design</h2>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Real time, with a safety net</h3>
+            <p>Mercado Libre's notifications queue the order, listing or shipment as soon as they arrive. An
+               optional pull every 15 minutes catches updated orders and the notifications Mercado Libre could
+               not deliver. Rate limits are respected: a throttled call goes back in the queue, never lost.</p>
+        </div>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Under control</h3>
+            <p>Every transfer runs as a background job you can inspect, and a failed one retries on its own
+               with a growing back-off. Tokens renew themselves, and no buyer data waits in the job queue: jobs
+               carry ids only.</p>
+        </div>
+    </div>
+    <div class="oe_row oe_centeralign"><img class="oe_picture" src="jobs-list.png"/></div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Every site, every version</h2>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Across Latin America</h3>
+            <p>The connection reads its site from your seller account &mdash; Argentina, Brazil, Mexico, Chile,
+               Colombia and the others &mdash; with its currency, currencies without decimals (CLP, COP&hellip;) included. One connection
+               per seller account. Works next to the other GeekoDev connectors if you also sell on WooCommerce,
+               Shopify, PrestaShop, Magento, Amazon or another channel.</p>
+        </div>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Odoo 17 to 20</h3>
+            <p>Runs on Odoo 17, 18, 19 and 20, on Mercado Libre's REST API. Requires a Mercado Libre seller
+               account, an application in its developer portal, and an Odoo reachable over HTTPS for the
+               authorization and the notifications.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">What's inside</h2>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Universal Commerce Connector (free core)</h3>
+            <p>The channel-neutral engine: connections, field mapping, the job queue, the order workflow and
+               the dashboard. Installed automatically as a dependency.</p>
+        </div>
+        <div class="oe_span6">
+            <h3 class="oe_mt32">Odoo Mercado Libre Connector</h3>
+            <p>This app: the Mercado Libre adapter that plugs your seller account into the core. One purchase,
+               every feature above.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12" style="text-align:center;">
+            <h2 class="oe_slogan">By GeekoDev</h2>
+            <p class="oe_mt32">Questions before you buy, or help setting up?
+               Reach us at <a href="mailto:support@geekodev.com">support@geekodev.com</a>
+               or visit <a href="https://geekodev.com">geekodev.com</a>.</p>
+        </div>
+    </div>
+</section>

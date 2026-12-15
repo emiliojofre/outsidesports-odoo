@@ -1,0 +1,126 @@
+/* Connector dashboard — styled kanban cards (no JS component, just QWeb + CSS). */
+.o_ucc_dashboard .o_kanban_record {
+    width: 340px;
+    align-items: stretch;
+}
+.o_ucc_card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding: 2px;
+}
+.o_ucc_head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.o_ucc_badge {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: #714b67;
+    background: #f0e9ee;
+    border-radius: 999px;
+    padding: 2px 10px;
+}
+.o_ucc_title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2b2b33;
+}
+
+/* KPI tiles */
+.o_ucc_tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.o_ucc_tile {
+    position: relative;
+    background: #faf8fb;
+    border: 1px solid #ece7ef;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.o_ucc_tile > .fa {
+    position: absolute;
+    right: 11px;
+    top: 11px;
+    color: #c0a9ba;
+    font-size: 15px;
+}
+.o_ucc_num {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #2b2b33;
+    font-variant-numeric: tabular-nums;
+}
+.o_ucc_lbl {
+    font-size: 12px;
+    color: #7a7580;
+}
+
+/* Jobs section */
+.o_ucc_jobs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.o_ucc_jobs_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #7a7580;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+.o_ucc_pill {
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 2px 10px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.o_ucc_ok { color: #1e8e4a; background: #e3f3e9; }
+.o_ucc_fail { color: #c0392b; background: #f7e3e0; }
+
+.o_ucc_bar {
+    display: flex;
+    height: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #efedf1;
+    gap: 2px;
+}
+.o_ucc_seg { flex-basis: 0; min-width: 0; }
+.o_ucc_seg.o_ucc_done { background: #1e8e4a; }
+.o_ucc_seg.o_ucc_pend { background: #c8961f; }
+.o_ucc_seg.o_ucc_failbar { background: #c0392b; }
+
+.o_ucc_legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #5b5660;
+}
+.o_ucc_legend .o_ucc_dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+.o_ucc_dot.o_ucc_done { background: #1e8e4a; }
+.o_ucc_dot.o_ucc_pend { background: #c8961f; }
+.o_ucc_dot.o_ucc_failbar { background: #c0392b; }

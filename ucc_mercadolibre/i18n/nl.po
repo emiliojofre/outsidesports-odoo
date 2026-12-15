@@ -1,0 +1,644 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-04 10:19+0000\n"
+"PO-Revision-Date: 2026-11-04 10:19+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_order_grouping
+msgid "A cart (pack) holds one Mercado Libre order per item, all sharing one shipment. One sales order per pack ships them together; one per order matches invoicing per Mercado Libre order (the shared shipping cost then goes on the pack's first order)."
+msgstr "Een winkelwagen (pack) bevat één Mercado Libre-order per artikel, die allemaal één zending delen. Eén verkooporder per pack verzendt ze samen; één per order sluit aan op de facturatie per Mercado Libre-order (de gedeelde verzendkosten komen dan op de eerste order van het pack)."
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid "After authorization"
+msgstr "Na de autorisatie"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_import_full
+msgid "Also import the orders Mercado Libre ships from its own warehouses (Full). They create no Odoo delivery and reserve no Odoo stock."
+msgstr "Ook de orders importeren die Mercado Libre vanuit zijn eigen magazijnen verzendt (Full). Ze maken geen Odoo-levering aan en reserveren geen Odoo-voorraad."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_client_id
+msgid "App ID"
+msgstr "App ID"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid "Application"
+msgstr "Applicatie"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Application and seller"
+msgstr "Applicatie en verkoper"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_auth_url
+msgid "Authorization page"
+msgstr "Autorisatiepagina"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Authorize on Mercado Libre"
+msgstr "Autoriseren op Mercado Libre"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_cancel_reason__dubious_buyer
+msgid "Buyer is not reliable"
+msgstr "Koper is niet betrouwbaar"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_prices_include_tax
+msgid "Buyers see prices with tax: prices sent to Mercado Libre include the Odoo product taxes, and order prices are taken as tax included."
+msgstr "Kopers zien prijzen inclusief belasting: naar Mercado Libre verzonden prijzen bevatten de belastingen van het Odoo-product, en orderprijzen gelden als inclusief belasting."
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid "Cancel"
+msgstr "Annuleren"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__channel
+msgid "Channel"
+msgstr "Kanaal"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_order_statuses
+msgid "Comma-separated order statuses imported (paid, partially_paid, payment_in_process, confirmed...). Empty: every order."
+msgstr "Te importeren orderstatussen, gescheiden door komma's (paid, partially_paid, payment_in_process, confirmed...). Leeg: alle orders."
+
+#. module: ucc_mercadolibre
+#: model:ir.model,name:ucc_mercadolibre.model_ucc_connection
+msgid "Commerce connector store connection"
+msgstr "Winkelverbinding van de commerce-connector"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__auto_confirm_order
+msgid "Confirm imported orders"
+msgstr "Geïmporteerde orders bevestigen"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid "Connect a Mercado Libre seller account"
+msgstr "Een Mercado Libre-verkopersaccount koppelen"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid "Create and authorize"
+msgstr "Aanmaken en autoriseren"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__auto_invoice
+msgid "Create and post the invoice"
+msgstr "Factuur maken en boeken"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Disconnect"
+msgstr "Ontkoppelen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_notification_url
+msgid "Enter it as the notifications callback URL of the application (topics orders_v2, items and shipments)."
+msgstr "Voer het in als callback-URL voor meldingen van de applicatie (topics orders_v2, items en shipments)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_notification_url
+msgid "Enter it as the notifications callback URL of your application."
+msgstr "Voer het in als callback-URL voor meldingen van uw applicatie."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_redirect_uri
+msgid "Enter it as the redirect URI of the application, exactly."
+msgstr "Voer het exact in als redirect-URI van de applicatie."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_redirect_uri
+msgid "Enter it as the redirect URI of your application, exactly."
+msgstr "Voer het exact in als redirect-URI van uw applicatie."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_auto_pull_orders
+msgid "Every 15 minutes, queue the orders updated since the last pull and the notifications Mercado Libre could not deliver (it drops them after an hour), and re-read recent open orders for cancellations."
+msgstr "Elke 15 minuten de sinds de laatste ophaling bijgewerkte orders en de meldingen die Mercado Libre niet kon afleveren (het verwijdert ze na een uur) in de wachtrij zetten, en recente openstaande orders opnieuw lezen op annuleringen."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_stock_quantity_field__virtual_available
+msgid "Forecast"
+msgstr "Prognose"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_stock_quantity_field__free_qty
+msgid "Free to use"
+msgstr "Vrij te gebruiken"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_import_days
+msgid "How far back the Import orders button reaches (historical orders: no workflow)."
+msgstr "Hoe ver de knop Import orders teruggaat (historische orders: zonder workflow)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__id
+msgid "ID"
+msgstr "ID"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_check_source_ip
+msgid "Ignore notifications that do not come from Mercado Libre's documented addresses. Behind a reverse proxy, Odoo must run with proxy_mode so it sees the caller's address."
+msgstr "Meldingen negeren die niet van de gedocumenteerde adressen van Mercado Libre komen. Achter een reverse proxy moet Odoo met proxy_mode draaien om het adres van de afzender te zien."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__enable_scheduled_pull
+msgid "Import new orders automatically"
+msgstr "Nieuwe orders automatisch importeren"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Import orders"
+msgstr "Orders importeren"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid ""
+"In Mercado Libre's developer portal (My Applications), create an application with the\n"
+"                        offline access, read and write scopes. Enter the redirect URI and the notifications\n"
+"                        callback URL below (Odoo must be reachable over https), subscribe to the orders_v2 and\n"
+"                        items topics, then paste the application's App ID and secret key. Creating the connection\n"
+"                        opens Mercado Libre's authorization page: sign in with the seller account and allow access."
+msgstr ""
+"Maak in het ontwikkelaarsportaal van Mercado Libre (My Applications) een applicatie aan met de\n"
+"                        scopes offline access, read en write. Voer hieronder de redirect-URI en de callback-URL voor\n"
+"                        meldingen in (Odoo moet via https bereikbaar zijn), abonneer u op de topics orders_v2 en\n"
+"                        items en plak vervolgens de App ID en de geheime sleutel van de applicatie. Het aanmaken van de verbinding\n"
+"                        opent de autorisatiepagina van Mercado Libre: meld u aan met het verkopersaccount en sta de toegang toe."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__link_listings
+msgid "Link existing listings"
+msgstr "Bestaande aanbiedingen koppelen"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Link listings"
+msgstr "Aanbiedingen koppelen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__channel__mercadolibre model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Mercado Libre"
+msgstr "Mercado Libre"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_use_pkce
+msgid "Mercado Libre PKCE"
+msgstr "Mercado Libre-PKCE"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_code_verifier
+msgid "Mercado Libre PKCE verifier"
+msgstr "Mercado Libre-PKCE-verifier"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_access_token
+msgid "Mercado Libre access token"
+msgstr "Mercado Libre-toegangstoken"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_client_id
+msgid "Mercado Libre app ID"
+msgstr "Mercado Libre-app-ID"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_auth_url
+msgid "Mercado Libre authorization page"
+msgstr "Mercado Libre-autorisatiepagina"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_oauth_state
+msgid "Mercado Libre authorization state"
+msgstr "Mercado Libre-autorisatiestatus"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_cancel_reason
+msgid "Mercado Libre cancellation reason"
+msgstr "Mercado Libre-annuleringsreden"
+
+#. module: ucc_mercadolibre
+#: model:ir.model,name:ucc_mercadolibre.model_ucc_mercadolibre_setup
+msgid "Mercado Libre connection setup assistant"
+msgstr "Assistent voor Mercado Libre-verbinding"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_cancel_feedback
+msgid "Mercado Libre has no seller cancel call. When an order not shipped yet is cancelled in Odoo, post the \"sale not completed\" feedback, which cancels the sale on Mercado Libre and returns the buyer's payment. It cannot be undone."
+msgstr "Mercado Libre heeft geen annuleringsaanroep voor verkopers. Wanneer een nog niet verzonden order in Odoo wordt geannuleerd, de feedback \"verkoop niet voltooid\" plaatsen, die de verkoop op Mercado Libre annuleert en de betaling aan de koper terugstort. Dit kan niet ongedaan worden gemaakt."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_import_days
+msgid "Mercado Libre history to import (days)"
+msgstr "Te importeren Mercado Libre-geschiedenis (dagen)"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_import_full
+msgid "Mercado Libre import Full orders"
+msgstr "Mercado Libre: Full-orders importeren"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.view_picking_form_ucc_mercadolibre
+msgid "Mercado Libre label"
+msgstr "Mercado Libre-label"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_sale_order__mercadolibre_checked_at
+msgid "Mercado Libre last read"
+msgstr "Mercado Libre: laatst gelezen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_link_on_authorization
+msgid "Mercado Libre link listings after authorization"
+msgstr "Mercado Libre: aanbiedingen koppelen na autorisatie"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_sale_order__mercadolibre_logistic_type
+msgid "Mercado Libre logistic type"
+msgstr "Mercado Libre-logistiektype"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_missed_until
+msgid "Mercado Libre missed notifications read until"
+msgstr "Mercado Libre: gemiste meldingen gelezen tot"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_multi_origin
+msgid "Mercado Libre multi-origin stock"
+msgstr "Mercado Libre: voorraad met meerdere herkomsten"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_check_source_ip
+msgid "Mercado Libre notification addresses only"
+msgstr "Mercado Libre: alleen meldingsadressen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_notification_url
+msgid "Mercado Libre notifications callback URL"
+msgstr "Mercado Libre: callback-URL voor meldingen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_order_statuses
+msgid "Mercado Libre order statuses to import"
+msgstr "Te importeren Mercado Libre-orderstatussen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_sale_order__mercadolibre_order_ids
+msgid "Mercado Libre orders"
+msgstr "Mercado Libre-orders"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_orders_pulled_until
+msgid "Mercado Libre orders pulled until"
+msgstr "Mercado Libre-orders opgehaald tot"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_pricelist_id
+msgid "Mercado Libre price source"
+msgstr "Mercado Libre-prijsbron"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_prices_include_tax
+msgid "Mercado Libre prices include tax"
+msgstr "Mercado Libre-prijzen inclusief belasting"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_push_prices
+msgid "Mercado Libre push prices"
+msgstr "Mercado Libre: prijzen sturen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_push_stock
+msgid "Mercado Libre push stock"
+msgstr "Mercado Libre: voorraad sturen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_redirect_uri
+msgid "Mercado Libre redirect URI"
+msgstr "Mercado Libre-redirect-URI"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_refresh_token
+msgid "Mercado Libre refresh token"
+msgstr "Mercado Libre-refresh token"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_sale_order__mercadolibre_refunded_amount
+msgid "Mercado Libre refunded amount"
+msgstr "Door Mercado Libre terugbetaald bedrag"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_cancel_feedback
+msgid "Mercado Libre report Odoo cancellations"
+msgstr "Mercado Libre: Odoo-annuleringen melden"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_order_grouping
+msgid "Mercado Libre sales orders"
+msgstr "Mercado Libre-verkooporders"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_auto_pull_orders
+msgid "Mercado Libre scheduled order import"
+msgstr "Geplande import van Mercado Libre-orders"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_client_secret
+msgid "Mercado Libre secret key"
+msgstr "Geheime sleutel van Mercado Libre"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_user_id
+msgid "Mercado Libre seller ID"
+msgstr "Mercado Libre-verkopers-ID"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_nickname
+msgid "Mercado Libre seller nickname"
+msgstr "Mercado Libre-verkopersnaam"
+
+#. module: ucc_mercadolibre
+#: model:ir.actions.act_window,name:ucc_mercadolibre.ucc_mercadolibre_setup_action model:ir.ui.menu,name:ucc_mercadolibre.ucc_menu_mercadolibre_setup model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid "Mercado Libre setup assistant"
+msgstr "Mercado Libre-installatie-assistent"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_setup_notes
+msgid "Mercado Libre setup notes"
+msgstr "Mercado Libre-installatienotities"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_sale_order__mercadolibre_shipment_id
+msgid "Mercado Libre shipment"
+msgstr "Mercado Libre-zending"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_sale_order__mercadolibre_shipment_status
+msgid "Mercado Libre shipment status"
+msgstr "Mercado Libre-verzendstatus"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_sale_order__mercadolibre_shipping_mode
+msgid "Mercado Libre shipping mode"
+msgstr "Mercado Libre-verzendwijze"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_shipping_product_id
+msgid "Mercado Libre shipping product"
+msgstr "Mercado Libre-verzendproduct"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_site_id
+msgid "Mercado Libre site"
+msgstr "Mercado Libre-site"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_stock_quantity_field
+msgid "Mercado Libre stock quantity"
+msgstr "Mercado Libre-voorraadhoeveelheid"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_token_expires_at
+msgid "Mercado Libre token expiry"
+msgstr "Vervaldatum Mercado Libre-token"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_validate_shipped
+msgid "Mercado Libre validate shipped deliveries"
+msgstr "Mercado Libre: verzonden leveringen valideren"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_connection__mercadolibre_store_id
+msgid "Mercado Libre warehouse"
+msgstr "Mercado Libre-magazijn"
+
+#. module: ucc_mercadolibre
+#: model:ir.actions.server,name:ucc_mercadolibre.cron_pull_orders_ir_actions_server
+msgid "Mercado Libre: pull orders"
+msgstr "Mercado Libre: orders ophalen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_store_id
+msgid "Multi-origin sellers: the store id of the Mercado Libre warehouse whose stock Odoo sets (GET /users/{id}/stores/search?tags=stock_location lists them)."
+msgstr "Verkopers met meerdere herkomsten: de store-id van het Mercado Libre-magazijn waarvan Odoo de voorraad instelt (GET /users/{id}/stores/search?tags=stock_location toont ze)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Notifications"
+msgstr "Meldingen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_notification_url
+msgid "Notifications callback URL"
+msgstr "Callback-URL voor meldingen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_stock_quantity_field__qty_available
+msgid "On hand"
+msgstr "Op voorraad"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_mercadolibre_setup__link_listings
+msgid "Once you authorize the application, bind the Odoo products whose internal reference is the SKU of one of your listings (in the background)."
+msgstr "Zodra u de applicatie autoriseert, de Odoo-producten koppelen waarvan de interne referentie de SKU van een van uw aanbiedingen is (op de achtergrond)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_order_grouping__order
+msgid "One per Mercado Libre order"
+msgstr "Eén per Mercado Libre-order"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_order_grouping__pack
+msgid "One per pack (cart)"
+msgstr "Eén per pack (winkelwagen)"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_mercadolibre_setup_view_form
+msgid "Order automation"
+msgstr "Orderautomatisering"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Orders"
+msgstr "Orders"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_cancel_reason__other_my_responsibility
+msgid "Other reason (mine)"
+msgstr "Andere reden (van mij)"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_cancel_reason__other_their_responsibility
+msgid "Other reason (the buyer's)"
+msgstr "Andere reden (van de koper)"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_cancel_reason__out_of_stock
+msgid "Out of stock"
+msgstr "Niet op voorraad"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_use_pkce
+msgid "PKCE"
+msgstr "PKCE"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_pricelist_id
+msgid "Price sent to the listings (else the sales price)."
+msgstr "Naar de aanbiedingen verzonden prijs (anders de verkoopprijs)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_cancel_reason__unavailable_product
+msgid "Product is not available"
+msgstr "Product is niet beschikbaar"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_shipping_product_id
+msgid "Product of the line holding the shipping cost the buyer paid."
+msgstr "Product van de regel met de door de koper betaalde verzendkosten."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_mercadolibre_setup__enable_scheduled_pull
+msgid "Pull the Mercado Libre orders updated from now on every 15 minutes (on top of the notifications)."
+msgstr "De vanaf nu bijgewerkte Mercado Libre-orders elke 15 minuten ophalen (naast de meldingen)."
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Push stock and prices"
+msgstr "Voorraad en prijzen sturen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_redirect_uri
+msgid "Redirect URI"
+msgstr "Redirect-URI"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__auto_register_payment
+msgid "Register the payment"
+msgstr "Betaling registreren"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Revoke the application's access to this Mercado Libre account?"
+msgstr "De toegang van de applicatie tot dit Mercado Libre-account intrekken?"
+
+#. module: ucc_mercadolibre
+#: model:ir.model,name:ucc_mercadolibre.model_sale_order
+msgid "Sales Order"
+msgstr "Verkooporder"
+
+#. module: ucc_mercadolibre
+#: model:ir.model,name:ucc_mercadolibre.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Verkooporderregel"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,field_description:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_client_secret
+msgid "Secret key"
+msgstr "Geheime sleutel"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_use_pkce
+msgid "Send a PKCE code challenge (mandatory when the application has PKCE enabled)."
+msgstr "Een PKCE-code challenge sturen (verplicht wanneer PKCE voor de applicatie is ingeschakeld)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_use_pkce
+msgid "Send a PKCE code challenge (mandatory when the application has the PKCE flow enabled)."
+msgstr "Een PKCE-code challenge sturen (verplicht wanneer de PKCE-flow voor de applicatie is ingeschakeld)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_link_on_authorization
+msgid "Set by the setup assistant: once the seller consents, link the listings in the background."
+msgstr "Ingesteld door de installatie-assistent: zodra de verkoper toestemming geeft, de aanbiedingen op de achtergrond koppelen."
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Stock and prices"
+msgstr "Voorraad en prijzen"
+
+#. module: ucc_mercadolibre
+#: model_terms:ir.ui.view,arch_db:ucc_mercadolibre.ucc_connection_view_form_mercadolibre
+msgid "Test connection"
+msgstr "Verbinding testen"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_cancel_reason
+msgid "The reason sent with the \"sale not completed\" feedback (feedback-on-sale)."
+msgstr "De reden die met de feedback \"verkoop niet voltooid\" wordt meegestuurd (feedback-on-sale)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_multi_origin
+msgid "The seller has the warehouse_management tag: stock is written per warehouse."
+msgstr "De verkoper heeft de tag warehouse_management: de voorraad wordt per magazijn geschreven."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_auth_url model:ir.model.fields,help:ucc_mercadolibre.field_ucc_mercadolibre_setup__mercadolibre_auth_url
+msgid "The seller's country page: replace .com.ar by the country's domain (e.g. .com.mx, .com.br)."
+msgstr "De landpagina van de verkoper: vervang .com.ar door het domein van het land (bijv. .com.mx, .com.br)."
+
+#. module: ucc_mercadolibre
+#: model:ir.model,name:ucc_mercadolibre.model_stock_picking
+msgid "Transfer"
+msgstr "Overboeking"
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_orders_pulled_until
+msgid "When the last pull started (UTC); the next one reads back from an hour before it."
+msgstr "Wanneer de laatste ophaling begon (UTC); de volgende leest terug vanaf een uur daarvoor."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields,help:ucc_mercadolibre.field_ucc_connection__mercadolibre_validate_shipped
+msgid "Where Mercado Libre carries the parcel (ME2, Flex), validate the reserved Odoo delivery once Mercado Libre reports it shipped or delivered."
+msgstr "Wanneer Mercado Libre het pakket vervoert (ME2, Flex), de gereserveerde Odoo-levering valideren zodra Mercado Libre het als verzonden of afgeleverd meldt."
+
+#. module: ucc_mercadolibre
+#: model:ir.model.fields.selection,name:ucc_mercadolibre.selection__ucc_connection__mercadolibre_cancel_reason__wrong_receiver_address
+msgid "Wrong delivery address"
+msgstr "Verkeerd afleveradres"

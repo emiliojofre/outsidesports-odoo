@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Outside Sports: product links (product <-> store listing), editable by hand. -->
+    <record id="ucc_record_link_product_list" model="ir.ui.view">
+        <field name="name">ucc.record.link.product.list</field>
+        <field name="model">ucc.record.link</field>
+        <field name="arch" type="xml">
+            <list string="Vínculos de productos" editable="bottom" multi_edit="1">
+                <field name="connection_id" options="{'no_create': True}"/>
+                <field name="product_id" required="1" options="{'no_create': True}"/>
+                <field name="default_code" optional="show"/>
+                <field name="external_id"/>
+                <field name="ucc_sync_excluded" optional="show" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ucc_record_link_product_search" model="ir.ui.view">
+        <field name="name">ucc.record.link.product.search</field>
+        <field name="model">ucc.record.link</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="default_code"/>
+                <field name="external_id"/>
+                <field name="connection_id"/>
+                <filter name="excluded" string="Excluidos de la sincronización"
+                        domain="[('product_id.ucc_sync_excluded', '=', True)]"/>
+                <group>
+                    <filter name="group_connection" string="Conexión" context="{'group_by': 'connection_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ucc_record_link_product_action" model="ir.actions.act_window">
+        <field name="name">Vínculos de productos</field>
+        <field name="res_model">ucc.record.link</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="ucc_record_link_product_list"/>
+        <field name="search_view_id" ref="ucc_record_link_product_search"/>
+        <field name="domain">[('model', '=', 'product.product')]</field>
+        <field name="context">{'default_model': 'product.product'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sin productos vinculados</p>
+            <p>"Vincular ofertas" en la conexión vincula por SKU. Aquí puede agregar (Nuevo) o borrar vínculos a mano:
+               producto de Odoo + ID de la publicación (MLC123456789, o MLC123456789:ID_VARIACIÓN si tiene variantes).</p>
+        </field>
+    </record>
+
+    <menuitem id="ucc_menu_record_links" parent="ucc_menu_root"
+              action="ucc_record_link_product_action" sequence="15"/>
+</odoo>

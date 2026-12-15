@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="ucc_mercadolibre_setup_view_form" model="ir.ui.view">
+        <field name="name">ucc.mercadolibre.setup.form</field>
+        <field name="model">ucc.mercadolibre.setup</field>
+        <field name="arch" type="xml">
+            <form string="Mercado Libre setup assistant">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Connect a Mercado Libre seller account</h1>
+                    </div>
+                    <p class="text-muted">
+                        In Mercado Libre's developer portal (My Applications), create an application with the
+                        offline access, read and write scopes. Enter the redirect URI and the notifications
+                        callback URL below (Odoo must be reachable over https), subscribe to the orders_v2 and
+                        items topics, then paste the application's App ID and secret key. Creating the connection
+                        opens Mercado Libre's authorization page: sign in with the seller account and allow access.
+                    </p>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                    <group string="Application">
+                        <field name="mercadolibre_redirect_uri" widget="CopyClipboardChar"/>
+                        <field name="mercadolibre_notification_url" widget="CopyClipboardChar"/>
+                        <field name="mercadolibre_client_id"/>
+                        <field name="mercadolibre_client_secret" password="True"/>
+                        <field name="mercadolibre_auth_url"/>
+                        <field name="mercadolibre_use_pkce"/>
+                    </group>
+                    <group string="Order automation">
+                        <field name="auto_confirm_order"/>
+                        <field name="auto_invoice"/>
+                        <field name="auto_register_payment"/>
+                    </group>
+                    <group string="After authorization">
+                        <field name="enable_scheduled_pull"/>
+                        <field name="link_listings"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_apply" type="object" string="Create and authorize" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ucc_mercadolibre_setup_action" model="ir.actions.act_window">
+        <field name="name">Mercado Libre setup assistant</field>
+        <field name="res_model">ucc.mercadolibre.setup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="ucc_menu_mercadolibre_setup" parent="ucc_base.ucc_menu_root"
+              action="ucc_mercadolibre_setup_action" sequence="5"/>
+
+</odoo>

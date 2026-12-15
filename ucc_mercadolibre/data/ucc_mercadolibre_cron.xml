@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The fallback of the Mercado Libre notifications: periodically queue the orders updated since the last pull,
+         the notifications Mercado Libre could not deliver, and re-reads of open orders. Off unless a connection
+         enables it. -->
+    <record id="cron_pull_orders" model="ir.cron">
+        <field name="name">Mercado Libre: pull orders</field>
+        <field name="model_id" ref="ucc_base.model_ucc_connection"/>
+        <field name="state">code</field>
+        <field name="code">model._mercadolibre_cron_pull()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

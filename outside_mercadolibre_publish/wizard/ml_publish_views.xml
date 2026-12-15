@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="outside_ml_publish_form" model="ir.ui.view">
+        <field name="name">outside.ml.publish.form</field>
+        <field name="model">outside.ml.publish</field>
+        <field name="arch" type="xml">
+            <form string="Publicar en Mercado Libre">
+                <field name="is_multi" invisible="1"/>
+                <div class="alert alert-success" role="status" invisible="not result_success">
+                    <field name="result_success" nolabel="1"/>
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not result_error">
+                    <field name="result_error" nolabel="1"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="product_tmpl_id"/>
+                        <field name="connection_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="title"/>
+                        <field name="title_length"/>
+                        <field name="listing_type_id"/>
+                        <field name="condition"/>
+                        <field name="shipping_mode"/>
+                        <field name="free_shipping" invisible="shipping_mode != 'me2'"/>
+                    </group>
+                    <group>
+                        <field name="currency_code"/>
+                        <label for="package_length" string="Paquete (cm)" invisible="shipping_mode != 'me2'"/>
+                        <div class="o_row" invisible="shipping_mode != 'me2'">
+                            <field name="package_length" placeholder="largo"/>
+                            <span>x</span>
+                            <field name="package_width" placeholder="ancho"/>
+                            <span>x</span>
+                            <field name="package_height" placeholder="alto"/>
+                        </div>
+                        <field name="package_weight" invisible="shipping_mode != 'me2'"/>
+                        <field name="use_family_name" readonly="is_multi"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Variantes" name="variants">
+                        <p class="text-muted" invisible="not is_multi">
+                            Se crea una publicación por variante marcada; ML las agrupa en una ficha por sus atributos
+                            de variación. Precio y stock se pueden ajustar aquí (el próximo envío de Odoo los reemplaza).
+                        </p>
+                        <field name="variant_ids" nolabel="1">
+                            <list editable="bottom" create="0" delete="0"
+                                  decoration-success="item_id" decoration-danger="error and not item_id">
+                                <field name="publish" widget="boolean_toggle" readonly="item_id"/>
+                                <field name="product_id" options="{'no_open': True}"/>
+                                <field name="default_code"/>
+                                <field name="values_text" column_invisible="not parent.is_multi"/>
+                                <field name="name_suffix" optional="hide"/>
+                                <field name="price" readonly="item_id"/>
+                                <field name="available_quantity" readonly="item_id"/>
+                                <field name="image_count"/>
+                                <field name="item_id"/>
+                                <field name="item_status"/>
+                                <field name="permalink" widget="url" optional="hide"/>
+                                <field name="error" optional="show"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Categoría" name="category">
+                        <group>
+                            <group>
+                                <field name="category_id"/>
+                                <field name="category_name"/>
+                            </group>
+                            <group>
+                                <button name="action_load_category" type="object" class="btn-secondary"
+                                        string="Usar esta categoría" icon="fa-check"/>
+                                <button name="action_suggest" type="object" class="btn-link"
+                                        string="Sugerir según el título" icon="fa-magic"/>
+                            </group>
+                        </group>
+                        <field name="category_suggestion_ids" nolabel="1">
+                            <list create="0" delete="0">
+                                <field name="category_id"/>
+                                <field name="name"/>
+                                <field name="domain_name"/>
+                                <button name="action_choose" type="object" string="Elegir" icon="fa-hand-pointer-o"
+                                        class="btn-link"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Atributos de variación" name="mappings" invisible="not is_multi">
+                        <p class="text-muted">
+                            Qué atributo de ML corresponde a cada atributo de las variantes. Los marcados "(variación)"
+                            son los que ML usa para agrupar variantes en una ficha. Si lo deja vacío, el valor se
+                            agrega al nombre y esa variante se publica aparte.
+                        </p>
+                        <field name="mapping_ids" nolabel="1">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="wizard_id" column_invisible="1"/>
+                                <field name="odoo_attribute_id" options="{'no_open': True}"/>
+                                <field name="option_id" options="{'no_create': True, 'no_open': True}"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Atributos" name="attributes">
+                        <p class="text-muted">
+                            Comunes a todas las variantes. Los obligatorios van primero. Elija un valor de la lista
+                            cuando la haya o escriba el valor (las medidas con unidad, p. ej. "675 g"). Los vacíos no
+                            se envían.
+                        </p>
+                        <field name="attribute_ids" nolabel="1">
+                            <list editable="bottom" create="0" delete="1"
+                                  decoration-bf="required" decoration-danger="required and not value_id and not value_name">
+                                <field name="has_values" column_invisible="1"/>
+                                <field name="per_variant" column_invisible="1"/>
+                                <field name="attr_id" optional="hide"/>
+                                <field name="name"/>
+                                <field name="required" widget="boolean" optional="show"/>
+                                <field name="conditional" widget="boolean" optional="show"/>
+                                <field name="value_id" options="{'no_create': True, 'no_open': True}"
+                                       invisible="not has_values or per_variant"/>
+                                <field name="value_name" readonly="per_variant"/>
+                                <field name="hint" optional="show"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Descripción" name="description">
+                        <field name="description" nolabel="1" placeholder="Descripción en texto plano"/>
+                    </page>
+                </notebook>
+                <footer>
+                    <button name="action_publish" type="object" string="Publicar" class="btn-primary"
+                            icon="fa-upload"
+                            confirm="Se crearán las publicaciones en Mercado Libre (reales) y quedarán vinculadas. ¿Continuar?"/>
+                    <button special="cancel" string="Cerrar" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

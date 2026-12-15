@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="ucc_connection_view_list" model="ir.ui.view">
+        <field name="name">ucc.connection.list</field>
+        <field name="model">ucc.connection</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="channel"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ucc_connection_view_form" model="ir.ui.view">
+        <field name="name">ucc.connection.form</field>
+        <field name="model">ucc.connection</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-cubes" type="object" name="action_view_linked_products">
+                            <field name="product_count" widget="statinfo" string="Products"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-shopping-cart" type="object" name="action_view_linked_orders">
+                            <field name="order_count" widget="statinfo" string="Orders"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-tasks" type="object" name="action_view_jobs">
+                            <field name="job_pending_count" widget="statinfo" string="Pending"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-exclamation-triangle" type="object"
+                                name="action_view_jobs" invisible="job_failed_count == 0">
+                            <field name="job_failed_count" widget="statinfo" string="Failed"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. My store"/></h1>
+                    </div>
+                    <group>
+                        <field name="channel"/>
+                    </group>
+                    <notebook>
+                        <page string="Order workflow" name="workflow">
+                            <group>
+                                <field name="auto_confirm_order"/>
+                                <field name="auto_invoice"/>
+                                <field name="auto_register_payment"/>
+                                <field name="payment_journal_id" invisible="not auto_register_payment"/>
+                                <field name="push_tracking"/>
+                            </group>
+                            <group string="Payment method journals" invisible="not auto_register_payment">
+                                <field name="payment_method_map_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="payment_method"/>
+                                        <field name="journal_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Field mappings" name="mappings">
+                            <field name="mapping_ids">
+                                <list editable="bottom">
+                                    <field name="model"/>
+                                    <field name="odoo_field_id"/>
+                                    <field name="odoo_field"/>
+                                    <field name="external_key"/>
+                                    <field name="direction"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ucc_connection_view_kanban" model="ir.ui.view">
+        <field name="name">ucc.connection.kanban</field>
+        <field name="model">ucc.connection</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard o_ucc_dashboard" create="false">
+                <field name="name"/>
+                <field name="channel"/>
+                <field name="product_count"/>
+                <field name="order_count"/>
+                <field name="job_pending_count"/>
+                <field name="job_failed_count"/>
+                <field name="job_done_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_ucc_card">
+                            <div class="o_ucc_head">
+                                <span class="o_ucc_badge"><i class="fa fa-plug me-1" role="img" title="Channel"/><field name="channel"/></span>
+                                <strong class="o_ucc_title"><field name="name"/></strong>
+                            </div>
+                            <div class="o_ucc_tiles">
+                                <div class="o_ucc_tile">
+                                    <i class="fa fa-cubes" role="img" title="Products"/>
+                                    <span class="o_ucc_num"><field name="product_count"/></span>
+                                    <span class="o_ucc_lbl">Products synced</span>
+                                </div>
+                                <div class="o_ucc_tile">
+                                    <i class="fa fa-shopping-cart" role="img" title="Orders"/>
+                                    <span class="o_ucc_num"><field name="order_count"/></span>
+                                    <span class="o_ucc_lbl">Orders imported</span>
+                                </div>
+                            </div>
+                            <div class="o_ucc_jobs">
+                                <div class="o_ucc_jobs_head">
+                                    <span>Sync jobs</span>
+                                    <span class="o_ucc_pill o_ucc_fail" t-if="record.job_failed_count.raw_value &gt; 0">
+                                        <field name="job_failed_count"/> failed
+                                    </span>
+                                    <span class="o_ucc_pill o_ucc_ok" t-if="record.job_failed_count.raw_value == 0">Healthy</span>
+                                </div>
+                                <div class="o_ucc_bar">
+                                    <span class="o_ucc_seg o_ucc_done"
+                                          t-attf-style="flex-grow: #{record.job_done_count.raw_value}"/>
+                                    <span class="o_ucc_seg o_ucc_pend"
+                                          t-attf-style="flex-grow: #{record.job_pending_count.raw_value}"/>
+                                    <span class="o_ucc_seg o_ucc_failbar"
+                                          t-attf-style="flex-grow: #{record.job_failed_count.raw_value}"/>
+                                </div>
+                                <div class="o_ucc_legend">
+                                    <span><i class="o_ucc_dot o_ucc_done"/>Done <field name="job_done_count"/></span>
+                                    <span><i class="o_ucc_dot o_ucc_pend"/>Pending <field name="job_pending_count"/></span>
+                                    <span><i class="o_ucc_dot o_ucc_failbar"/>Failed <field name="job_failed_count"/></span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="ucc_connection_action" model="ir.actions.act_window">
+        <field name="name">Connections</field>
+        <field name="res_model">ucc.connection</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <!-- The Connections menu goes through this so that, with no connector installed, it opens the
+         dashboard invitation instead of an empty list the user could pointlessly create in. -->
+    <record id="ucc_connection_menu_action" model="ir.actions.server">
+        <field name="name">Connections</field>
+        <field name="model_id" ref="model_ucc_connection"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_connections()</field>
+    </record>
+
+    <record id="ucc_dashboard_client" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">ucc_dashboard</field>
+    </record>
+
+    <menuitem id="ucc_menu_root" name="Commerce Connector" sequence="90"
+              groups="ucc_base.group_ucc_manager"/>
+    <menuitem id="ucc_menu_dashboard" parent="ucc_menu_root"
+              action="ucc_dashboard_client" sequence="5"/>
+    <menuitem id="ucc_menu_connections" parent="ucc_menu_root"
+              action="ucc_connection_menu_action" sequence="10"/>
+
+</odoo>
