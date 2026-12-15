@@ -87,8 +87,8 @@
                 <field name="job_failed_count"/>
                 <field name="job_done_count"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click o_ucc_card">
+                    <t t-name="card">
+                        <div class="o_ucc_card">
                             <div class="o_ucc_head">
                                 <span class="o_ucc_badge"><i class="fa fa-plug me-1" role="img" title="Channel"/><field name="channel"/></span>
                                 <strong class="o_ucc_title"><field name="name"/></strong>
