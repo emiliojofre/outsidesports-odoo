@@ -1,6 +1,6 @@
 {
     'name': 'Odoo Mercado Libre Connector',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Link Odoo products to Mercado Libre listings, push stock and prices, import orders, confirm shipments',
     'category': 'Sales/Sales',
     'author': 'GeekoDev',
