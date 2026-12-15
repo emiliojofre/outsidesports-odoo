@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_outside_ml_publish,outside.ml.publish,model_outside_ml_publish,ucc_base.group_ucc_manager,1,1,1,1
+access_outside_ml_publish_category,outside.ml.publish.category,model_outside_ml_publish_category,ucc_base.group_ucc_manager,1,1,1,1
+access_outside_ml_publish_attribute,outside.ml.publish.attribute,model_outside_ml_publish_attribute,ucc_base.group_ucc_manager,1,1,1,1
+access_outside_ml_publish_attribute_value,outside.ml.publish.attribute.value,model_outside_ml_publish_attribute_value,ucc_base.group_ucc_manager,1,1,1,1
