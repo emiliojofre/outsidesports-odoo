@@ -25,6 +25,11 @@ TITLE_MAX = 60
 MAX_PICTURES = 10
 # Atributos que se rellenan desde Odoo y se agregan aunque la categoría no los exija.
 USUAL_ATTRIBUTES = ('BRAND', 'MODEL', 'SELLER_SKU', 'GTIN')
+# Medidas del paquete (Mercado Envíos las necesita para calcular el envío).
+PACKAGE_ATTRIBUTES = {'SELLER_PACKAGE_LENGTH': ('package_length', 'cm'),
+                      'SELLER_PACKAGE_WIDTH': ('package_width', 'cm'),
+                      'SELLER_PACKAGE_HEIGHT': ('package_height', 'cm'),
+                      'SELLER_PACKAGE_WEIGHT': ('package_weight', 'g')}
 
 
 class OutsideMlPublish(models.TransientModel):
@@ -53,6 +58,11 @@ class OutsideMlPublish(models.TransientModel):
         help='Mercado Envíos (me2) es el habitual. Sobre cierto precio ML exige envío gratis y lo agrega solo.')
     free_shipping = fields.Boolean(string='Envío gratis',
                                    help='Si no lo marca, ML lo agrega igual cuando el precio lo hace obligatorio.')
+    package_length = fields.Float(string='Largo del paquete (cm)', digits=(16, 1))
+    package_width = fields.Float(string='Ancho del paquete (cm)', digits=(16, 1))
+    package_height = fields.Float(string='Alto del paquete (cm)', digits=(16, 1))
+    package_weight = fields.Float(string='Peso del paquete (g)', digits=(16, 0),
+                                  help='Por defecto, el peso del producto en Odoo.')
     condition = fields.Selection([('new', 'Nuevo'), ('used', 'Usado')], string='Condición', default='new',
                                  required=True)
     price = fields.Float(string='Precio', digits=(16, 2),
@@ -165,6 +175,8 @@ class OutsideMlPublish(models.TransientModel):
         except UserError as error:
             price_error = str(error)
         vals['shipping_mode'] = self._preferred_shipping_mode(connection)
+        if product.weight:
+            vals['package_weight'] = round(product.weight * 1000)
         self.write(vals)
         self._suggest_categories()
         if price_error:
@@ -325,7 +337,12 @@ class OutsideMlPublish(models.TransientModel):
         if missing:
             raise UserError(_('Faltan atributos obligatorios: %s', ', '.join(missing.mapped('name'))))
         attributes = []
-        for line in self.attribute_ids:
+        package = {}
+        for attr_id, (fname, unit) in PACKAGE_ATTRIBUTES.items():
+            if self[fname] > 0:
+                package[attr_id] = '%s %s' % (('%.1f' % self[fname]).rstrip('0').rstrip('.'), unit)
+        attributes += [{'id': attr_id, 'value_name': value} for attr_id, value in package.items()]
+        for line in self.attribute_ids.filtered(lambda line: line.attr_id not in package):
             if line.value_id and (not line.value_name or line.value_name == line.value_id.name):
                 attributes.append({'id': line.attr_id, 'value_id': line.value_id.ml_id})
             elif line.value_name:
@@ -363,6 +380,33 @@ class OutsideMlPublish(models.TransientModel):
                 raise
         return payload
 
+    def _shipping_diagnostic(self, error):
+        """Ante un error de envío: los modos de envío de la cuenta y el envío de una publicación ya vinculada."""
+        text = str(error)
+        if not any(word in text for word in ('me1', 'me2', 'shipping', 'dimension')):
+            return ''
+        connection, lines = self.connection_id, []
+        try:
+            client = self._client()
+            prefs = client._call('GET', '/users/%s/shipping_preferences' % int(connection.mercadolibre_user_id)) or {}
+            lines.append(_('Modos de envío de la cuenta: %s', ', '.join(prefs.get('modes') or []) or '-'))
+            link = self.env['ucc.record.link'].sudo().search(
+                [('connection_id', '=', connection.id), ('model', '=', 'product.product')], limit=1)
+            if link:
+                item_id = link.external_id.partition(':')[0]
+                item = client.get_item(item_id)
+                shipping = item.get('shipping') or {}
+                package = {a.get('id'): a.get('value_name') for a in item.get('attributes') or []
+                           if (a.get('id') or '').startswith('SELLER_PACKAGE')}
+                lines.append(_('Publicación vinculada %(item)s: modo %(mode)s, logística %(logistic)s, envío gratis '
+                               '%(free)s, dimensiones %(dims)s, paquete %(pkg)s', item=item_id,
+                               mode=shipping.get('mode'), logistic=shipping.get('logistic_type'),
+                               free=shipping.get('free_shipping'), dims=shipping.get('dimensions'),
+                               pkg=package or '-'))
+        except Exception as diag_error:  # solo informativo: nunca tapa el error original
+            lines.append(_('Diagnóstico de envío no disponible: %s', diag_error))
+        return '\n\n' + '\n'.join(lines)
+
     # --- botones -----------------------------------------------------------------------------------------
 
     def action_suggest(self):
@@ -387,7 +431,8 @@ class OutsideMlPublish(models.TransientModel):
         try:
             self._validate(self._payload())
         except (MercadoLibreError, UserError) as error:
-            self.write({'result': _('Mercado Libre la rechazaría:\n%s', error), 'result_ok': False})
+            self.write({'result': _('Mercado Libre la rechazaría:\n%s', error) + self._shipping_diagnostic(error),
+                        'result_ok': False})
         else:
             self.write({'result': _('Validación correcta: Mercado Libre aceptaría esta publicación.'),
                         'result_ok': True})
@@ -403,7 +448,8 @@ class OutsideMlPublish(models.TransientModel):
             payload = self._validate(self._payload())
             item = client._call('POST', '/items', json=payload) or {}
         except MercadoLibreError as error:
-            self.write({'result': _('Mercado Libre rechazó la publicación:\n%s', error), 'result_ok': False})
+            self.write({'result': _('Mercado Libre rechazó la publicación:\n%s', error) + self._shipping_diagnostic(error),
+                        'result_ok': False})
             return self._reopen()
         item_id = item.get('id')
         if not item_id:

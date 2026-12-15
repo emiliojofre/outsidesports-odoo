@@ -28,6 +28,15 @@
                         <field name="available_quantity"/>
                         <field name="image_count"/>
                         <field name="use_family_name" invisible="not use_family_name"/>
+                        <label for="package_length" string="Paquete (cm)" invisible="shipping_mode != 'me2'"/>
+                        <div class="o_row" invisible="shipping_mode != 'me2'">
+                            <field name="package_length" placeholder="largo"/>
+                            <span>x</span>
+                            <field name="package_width" placeholder="ancho"/>
+                            <span>x</span>
+                            <field name="package_height" placeholder="alto"/>
+                        </div>
+                        <field name="package_weight" invisible="shipping_mode != 'me2'"/>
                     </group>
                 </group>
                 <notebook>
