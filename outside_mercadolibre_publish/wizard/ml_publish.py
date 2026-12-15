@@ -409,18 +409,48 @@ class OutsideMlPublish(models.TransientModel):
         payload['family_name' if self.use_family_name else 'title'] = self.title
         return payload
 
-    def _validate(self, payload):
-        """POST /items/validate (no crea nada). Si ML pide family_name en vez de title, reintenta una vez."""
-        client = self._client()
+    def _send_item(self, path, payload):
+        """POST de un ítem ('/items/validate' o '/items'): la respuesta, o MercadoLibreError con cada causa y su
+        tipo (error/warning) y código, para distinguir lo que bloquea de lo que solo avisa."""
+        connection = self.connection_id
+        token = connection._mercadolibre_token()
+        for attempt in range(2):
+            response = requests.post(API + path, json=payload, timeout=60, headers={
+                'Authorization': 'Bearer %s' % token, 'Accept': 'application/json'})
+            if response.status_code == 401 and not attempt:
+                token = connection._mercadolibre_token(force=True)
+                continue
+            break
         try:
-            client._call('POST', '/items/validate', json=payload)
+            body = response.json() if response.content else {}
+        except ValueError:
+            body = {}
+        if response.status_code < 400:
+            return body if isinstance(body, dict) else {}
+        body = body if isinstance(body, dict) else {}
+        causes = ['[%s] %s: %s' % (c.get('type') or '?', c.get('code') or c.get('cause_id') or '?',
+                                   c.get('message') or '')
+                  for c in body.get('cause') or [] if isinstance(c, dict)]
+        text = '%s (HTTP %s, %s %s)' % (body.get('message') or body.get('error') or 'Error', response.status_code,
+                                       'POST', path)
+        if causes:
+            text += ':\n' + '\n'.join(causes)
+        raise MercadoLibreError(text, status_code=response.status_code, error=body.get('error'))
+
+    def _send_with_family_name(self, path, payload):
+        """Envía el ítem; si ML pide family_name en vez de title (User Products), reintenta una vez."""
+        try:
+            return self._send_item(path, payload)
         except MercadoLibreError as error:
-            if not self.use_family_name and 'family_name' in str(error):
-                self.use_family_name = True
-                payload['family_name'] = payload.pop('title')
-                client._call('POST', '/items/validate', json=payload)
-            else:
+            if self.use_family_name or 'family_name' not in str(error):
                 raise
+            self.use_family_name = True
+            payload['family_name'] = payload.pop('title')
+            return self._send_item(path, payload)
+
+    def _validate(self, payload):
+        """POST /items/validate: no crea nada."""
+        self._send_with_family_name('/items/validate', payload)
         return payload
 
     def _shipping_diagnostic(self, error):
@@ -500,8 +530,9 @@ class OutsideMlPublish(models.TransientModel):
             raise UserError(_('Este producto ya está vinculado a %s.', connection._external_id_for(product)))
         client = self._client()
         try:
-            payload = self._validate(self._payload())
-            item = client._call('POST', '/items', json=payload) or {}
+            # Sin /items/validate previo: con vendedores User Products la validación responde
+            # 'User has not mode me1' aunque el envío sea me2. Si ML rechaza el POST no se crea nada.
+            item = self._send_with_family_name('/items', self._payload())
         except MercadoLibreError as error:
             self.write({'result': _('Mercado Libre rechazó la publicación:\n%s', error) + self._shipping_diagnostic(error),
                         'result_ok': False})
