@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ucc_mercadolibre_setup,ucc.mercadolibre.setup,model_ucc_mercadolibre_setup,ucc_base.group_ucc_manager,1,1,1,1

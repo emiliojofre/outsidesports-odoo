@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="ucc_connection_view_form_mercadolibre" model="ir.ui.view">
+        <field name="name">ucc.connection.form.mercadolibre</field>
+        <field name="model">ucc.connection</field>
+        <field name="inherit_id" ref="ucc_base.ucc_connection_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header name="mercadolibre_header">
+                    <button name="action_mercadolibre_authorize" type="object" string="Authorize on Mercado Libre"
+                            class="btn-primary" invisible="channel != 'mercadolibre' or mercadolibre_refresh_token"/>
+                    <button name="action_test_connection" type="object" string="Test connection"
+                            invisible="channel != 'mercadolibre' or not mercadolibre_refresh_token"/>
+                    <button name="action_mercadolibre_disconnect" type="object" string="Disconnect"
+                            invisible="channel != 'mercadolibre' or not mercadolibre_refresh_token"
+                            confirm="Revoke the application's access to this Mercado Libre account?"/>
+                    <button name="action_link_listings" type="object" string="Link listings"
+                            invisible="channel != 'mercadolibre' or not mercadolibre_refresh_token"/>
+                    <button name="action_push_stock_prices" type="object" string="Push stock and prices"
+                            invisible="channel != 'mercadolibre' or not mercadolibre_refresh_token"/>
+                    <button name="action_import_orders" type="object" string="Import orders"
+                            invisible="channel != 'mercadolibre' or not mercadolibre_refresh_token"/>
+                </header>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Mercado Libre" name="mercadolibre" invisible="channel != 'mercadolibre'">
+                    <group>
+                        <group string="Application and seller" name="mercadolibre_account">
+                            <field name="mercadolibre_client_id"/>
+                            <field name="mercadolibre_client_secret" password="True"/>
+                            <field name="mercadolibre_redirect_uri" widget="CopyClipboardChar"/>
+                            <field name="mercadolibre_auth_url"/>
+                            <field name="mercadolibre_use_pkce"/>
+                            <field name="mercadolibre_refresh_token" invisible="1"/>
+                            <field name="mercadolibre_user_id"/>
+                            <field name="mercadolibre_nickname"/>
+                            <field name="mercadolibre_site_id"/>
+                            <field name="mercadolibre_multi_origin"/>
+                            <field name="mercadolibre_token_expires_at"/>
+                            <field name="mercadolibre_setup_notes" invisible="not mercadolibre_setup_notes"/>
+                        </group>
+                        <group string="Stock and prices" name="mercadolibre_sync">
+                            <field name="mercadolibre_push_stock"/>
+                            <field name="mercadolibre_stock_quantity_field" invisible="not mercadolibre_push_stock"/>
+                            <field name="mercadolibre_store_id"
+                                   invisible="not mercadolibre_push_stock or not mercadolibre_multi_origin"/>
+                            <field name="mercadolibre_push_prices"/>
+                            <field name="mercadolibre_pricelist_id" invisible="not mercadolibre_push_prices"/>
+                            <field name="mercadolibre_prices_include_tax"/>
+                        </group>
+                        <group string="Orders" name="mercadolibre_orders">
+                            <field name="mercadolibre_order_statuses"/>
+                            <field name="mercadolibre_order_grouping"/>
+                            <field name="mercadolibre_import_full"/>
+                            <field name="mercadolibre_cancel_feedback"/>
+                            <field name="mercadolibre_cancel_reason" invisible="not mercadolibre_cancel_feedback"/>
+                            <field name="mercadolibre_validate_shipped"/>
+                            <field name="mercadolibre_shipping_product_id"/>
+                            <field name="mercadolibre_auto_pull_orders"/>
+                            <field name="mercadolibre_orders_pulled_until"/>
+                            <field name="mercadolibre_import_days"/>
+                        </group>
+                        <group string="Notifications" name="mercadolibre_notifications">
+                            <field name="mercadolibre_notification_url" widget="CopyClipboardChar"/>
+                            <field name="mercadolibre_check_source_ip"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

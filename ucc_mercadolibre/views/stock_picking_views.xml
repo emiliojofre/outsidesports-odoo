@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_ucc_mercadolibre" model="ir.ui.view">
+        <field name="name">stock.picking.form.ucc.mercadolibre</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <!-- The Odoo 17 form does not show sale_id: the modifier below needs it in the view. -->
+                <field name="sale_id" invisible="1"/>
+                <button name="action_mercadolibre_label" type="object" string="Mercado Libre label"
+                        invisible="picking_type_code != 'outgoing' or not sale_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="ucc_base.Dashboard">
+        <div class="o_ucc_board">
+            <t t-if="state.loading">
+                <div class="o_ucc_loading">Loading dashboard…</div>
+            </t>
+            <t t-elif="state.data.connector_catalog &amp;&amp; !state.data.connector_catalog.has_connector">
+                <!-- No connector installed: the core does nothing on its own, so instead of an
+                     empty dashboard we invite the user to get a connector. -->
+                <div class="o_ucc_invite">
+                    <div class="o_ucc_invite_card">
+                        <div class="o_ucc_invite_kicker">Universal Commerce Connector</div>
+                        <h2 class="o_ucc_invite_title">Add a connector to get started</h2>
+                        <p class="o_ucc_invite_lead">
+                            This module is only the shared <b>engine</b>. On its own it has no store
+                            connection, no sync and nothing to configure — a GeekoDev
+                            <b>connector</b> plugs your store into it and unlocks everything.
+                        </p>
+                        <div class="o_ucc_invite_list">
+                            <t t-foreach="state.data.connector_catalog.connectors" t-as="c" t-key="c.key">
+                                <div class="o_ucc_invite_item">
+                                    <span class="o_ucc_invite_name">
+                                        <i class="fa fa-plug me-2" role="img" aria-label="Connector"/>
+                                        <t t-esc="c.name"/>
+                                    </span>
+                                    <a t-if="!c.installed" class="o_ucc_invite_btn" t-att-href="c.url"
+                                       target="_blank" rel="noopener">Get it on Odoo Apps</a>
+                                    <span t-else="" class="o_ucc_tag o_ucc_on">Installed</span>
+                                </div>
+                            </t>
+                        </div>
+                        <p class="o_ucc_invite_more">
+                            More channels are on the way.
+                            <a t-att-href="state.data.connector_catalog.marketplace_url"
+                               target="_blank" rel="noopener">See all GeekoDev connectors →</a>
+                        </p>
+                    </div>
+                </div>
+            </t>
+            <t t-else="">
+                <!-- KPI row -->
+                <div class="o_ucc_kpis">
+                    <div class="o_ucc_kpi">
+                        <span class="o_ucc_kpi_label">Products synced</span>
+                        <span class="o_ucc_kpi_value"><t t-esc="fmt(state.data.kpis.products)"/></span>
+                    </div>
+                    <div class="o_ucc_kpi">
+                        <span class="o_ucc_kpi_label">Orders imported</span>
+                        <span class="o_ucc_kpi_value"><t t-esc="fmt(state.data.kpis.orders)"/></span>
+                    </div>
+                    <div class="o_ucc_kpi">
+                        <span class="o_ucc_kpi_label">Revenue imported</span>
+                        <span class="o_ucc_kpi_value"><t t-esc="state.data.kpis.currency"/><t t-esc="fmt(state.data.kpis.revenue)"/></span>
+                    </div>
+                    <div class="o_ucc_kpi o_ucc_kpi_ok">
+                        <span class="o_ucc_kpi_label">Jobs done</span>
+                        <span class="o_ucc_kpi_value"><t t-esc="fmt(state.data.kpis.jobs_done)"/></span>
+                    </div>
+                    <div class="o_ucc_kpi" t-att-class="{ o_ucc_kpi_alert: state.data.kpis.jobs_failed > 0 }">
+                        <span class="o_ucc_kpi_label">Jobs failed</span>
+                        <span class="o_ucc_kpi_value"><t t-esc="fmt(state.data.kpis.jobs_failed)"/></span>
+                    </div>
+                </div>
+
+                <!-- Orders chart + sync health -->
+                <div class="o_ucc_row">
+                    <div class="o_ucc_panel o_ucc_grow">
+                        <div class="o_ucc_panel_head">
+                            <h3>Orders imported</h3>
+                            <span class="o_ucc_cap">Last 14 days</span>
+                        </div>
+                        <svg class="o_ucc_chart" t-attf-viewBox="0 0 #{chart.W} #{chart.H}" preserveAspectRatio="xMidYMid meet">
+                            <t t-foreach="chart.ticks" t-as="tk" t-key="tk_index">
+                                <line x1="28" t-att-x2="chart.W - 10" t-att-y1="tk.y" t-att-y2="tk.y" class="o_ucc_grid"/>
+                                <text x="22" t-att-y="tk.y + 4" class="o_ucc_axis" text-anchor="end"><t t-esc="tk.v"/></text>
+                            </t>
+                            <t t-foreach="chart.bars" t-as="b" t-key="b.key">
+                                <rect t-att-x="b.x" t-att-y="b.y" t-att-width="b.w" t-att-height="b.h" rx="3" class="o_ucc_barmark">
+                                    <title><t t-esc="b.label"/>: <t t-esc="b.value"/></title>
+                                </rect>
+                                <text t-if="b.showLabel" t-att-x="b.cx" t-att-y="chart.H - 8" class="o_ucc_axis" text-anchor="middle"><t t-esc="b.label"/></text>
+                            </t>
+                        </svg>
+                    </div>
+
+                    <div class="o_ucc_panel o_ucc_health">
+                        <div class="o_ucc_panel_head">
+                            <h3>Sync health</h3>
+                        </div>
+                        <t t-foreach="state.data.connections" t-as="c" t-key="c_index">
+                            <div class="o_ucc_conn">
+                                <div class="o_ucc_conn_name"><t t-esc="c.name"/></div>
+                                <div class="o_ucc_hrow"><span>Webhooks</span>
+                                    <span t-att-class="c.webhooks ? 'o_ucc_tag o_ucc_on' : 'o_ucc_tag o_ucc_off'"><t t-esc="flag(c.webhooks)"/></span>
+                                </div>
+                                <div class="o_ucc_hrow"><span>Scheduled pull</span>
+                                    <span t-att-class="c.scheduled_pull ? 'o_ucc_tag o_ucc_on' : 'o_ucc_tag o_ucc_off'"><t t-esc="flag(c.scheduled_pull)"/></span>
+                                </div>
+                                <div class="o_ucc_hrow" t-if="c.last_pull"><span>Last pull</span><span class="o_ucc_hval"><t t-esc="c.last_pull"/></span></div>
+                                <div class="o_ucc_hrow"><span>Order status push</span>
+                                    <span t-att-class="c.status_push ? 'o_ucc_tag o_ucc_on' : 'o_ucc_tag o_ucc_off'"><t t-esc="flag(c.status_push)"/></span>
+                                </div>
+                                <div class="o_ucc_hrow"><span>Stock import</span>
+                                    <span t-att-class="c.stock_import ? 'o_ucc_tag o_ucc_on' : 'o_ucc_tag o_ucc_off'"><t t-esc="flag(c.stock_import)"/></span>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-if="!state.data.connections.length">
+                            <div class="o_ucc_empty">No connection yet.</div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Sync jobs by state -->
+                <div class="o_ucc_panel">
+                    <div class="o_ucc_panel_head">
+                        <h3>Sync jobs by state</h3>
+                        <a class="o_ucc_link" t-on-click="openJobs">Open jobs</a>
+                    </div>
+                    <div class="o_ucc_stack">
+                        <span class="o_ucc_seg o_ucc_done" t-attf-style="flex-grow: #{state.data.job_states.done}"/>
+                        <span class="o_ucc_seg o_ucc_pend" t-attf-style="flex-grow: #{state.data.job_states.pending}"/>
+                        <span class="o_ucc_seg o_ucc_failbar" t-attf-style="flex-grow: #{state.data.job_states.failed}"/>
+                    </div>
+                    <div class="o_ucc_legend">
+                        <span><i class="o_ucc_dot o_ucc_done"/>Done <b><t t-esc="state.data.job_states.done"/></b></span>
+                        <span><i class="o_ucc_dot o_ucc_pend"/>Pending <b><t t-esc="state.data.job_states.pending"/></b></span>
+                        <span><i class="o_ucc_dot o_ucc_failbar"/>Failed <b><t t-esc="state.data.job_states.failed"/></b></span>
+                    </div>
+                </div>
+
+                <!-- Recent jobs -->
+                <div class="o_ucc_panel">
+                    <div class="o_ucc_panel_head">
+                        <h3>Recent jobs</h3>
+                    </div>
+                    <table class="o_ucc_table">
+                        <thead>
+                            <tr><th>Operation</th><th>Record</th><th>State</th><th class="o_ucc_r">Attempts</th><th class="o_ucc_r">When</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.data.recent_jobs" t-as="j" t-key="j_index">
+                                <td><code><t t-esc="j.operation"/></code></td>
+                                <td><t t-esc="j.record"/></td>
+                                <td><span t-att-class="'o_ucc_pill o_ucc_' + j.state"><t t-esc="j.state_label"/></span></td>
+                                <td class="o_ucc_r"><t t-esc="j.attempts"/></td>
+                                <td class="o_ucc_r o_ucc_muted"><t t-esc="j.when"/></td>
+                            </tr>
+                            <tr t-if="!state.data.recent_jobs.length"><td colspan="5" class="o_ucc_empty">No jobs yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

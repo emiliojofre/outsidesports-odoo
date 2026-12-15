@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The variant form inherits the template form, so both show the option. -->
+    <record id="product_template_form_view_ucc" model="ir.ui.view">
+        <field name="name">product.template.form.ucc</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="ucc_sync_excluded"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

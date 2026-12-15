@@ -1,0 +1,125 @@
+/* OWL connector dashboard page. */
+.o_ucc_board {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #f5f5f6;
+    min-height: 100%;
+    color: #1d2128;
+    font-size: 14px;
+}
+.o_ucc_loading { padding: 40px; color: #7a7580; }
+
+/* KPI row */
+.o_ucc_kpis {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.o_ucc_kpi {
+    background: #fff;
+    border: 1px solid #e4e3e6;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 1px 2px rgba(20, 18, 24, .05);
+}
+.o_ucc_kpi_label { color: #7a7580; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+.o_ucc_kpi_value { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.o_ucc_kpi_ok { border-left: 3px solid #1e8e4a; }
+.o_ucc_kpi_alert { border-left: 3px solid #c0392b; }
+.o_ucc_kpi_alert .o_ucc_kpi_value { color: #c0392b; }
+
+/* Panels */
+.o_ucc_row { display: flex; gap: 16px; flex-wrap: wrap; align-items: stretch; }
+.o_ucc_grow { flex: 2 1 420px; }
+.o_ucc_health { flex: 1 1 280px; }
+.o_ucc_panel {
+    background: #fff;
+    border: 1px solid #e4e3e6;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(20, 18, 24, .05);
+    min-width: 0;
+}
+.o_ucc_panel_head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.o_ucc_panel_head h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+.o_ucc_cap { color: #7a7580; font-size: 12.5px; }
+.o_ucc_link { color: #714b67; font-size: 12.5px; cursor: pointer; }
+.o_ucc_link:hover { text-decoration: underline; }
+
+/* Chart */
+.o_ucc_chart { display: block; width: 100%; height: auto; }
+.o_ucc_grid { stroke: #edecef; stroke-width: 1; }
+.o_ucc_axis { fill: #8b8792; font-size: 11px; }
+.o_ucc_barmark { fill: #8a5d7e; transition: fill .1s; }
+.o_ucc_barmark:hover { fill: #714b67; }
+
+/* Sync health */
+.o_ucc_conn { display: flex; flex-direction: column; gap: 7px; }
+.o_ucc_conn + .o_ucc_conn { margin-top: 12px; padding-top: 12px; border-top: 1px solid #efedf1; }
+.o_ucc_conn_name { font-weight: 600; }
+.o_ucc_hrow { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #5b5660; }
+.o_ucc_hval { font-variant-numeric: tabular-nums; }
+.o_ucc_tag { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+.o_ucc_tag.o_ucc_on { color: #1e8e4a; background: #e3f3e9; }
+.o_ucc_tag.o_ucc_off { color: #8b8792; background: #f0eff1; }
+
+/* Jobs stacked bar */
+.o_ucc_stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #efedf1; gap: 2px; }
+.o_ucc_seg { flex-basis: 0; min-width: 0; }
+.o_ucc_seg.o_ucc_done { background: #1e8e4a; }
+.o_ucc_seg.o_ucc_pend { background: #c8961f; }
+.o_ucc_seg.o_ucc_failbar { background: #c0392b; }
+.o_ucc_legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #5b5660; margin-top: 10px; }
+.o_ucc_legend .o_ucc_dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.o_ucc_dot.o_ucc_done { background: #1e8e4a; }
+.o_ucc_dot.o_ucc_pend { background: #c8961f; }
+.o_ucc_dot.o_ucc_failbar { background: #c0392b; }
+
+/* Recent jobs table */
+.o_ucc_table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.o_ucc_table th, .o_ucc_table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #ededef; white-space: nowrap; }
+.o_ucc_table th { color: #8b8792; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px; }
+.o_ucc_table tbody tr:last-child td { border-bottom: 0; }
+.o_ucc_r { text-align: right; }
+.o_ucc_muted { color: #8b8792; font-variant-numeric: tabular-nums; }
+.o_ucc_pill { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 9px; text-transform: capitalize; }
+.o_ucc_pill.o_ucc_done { color: #1e8e4a; background: #e3f3e9; }
+.o_ucc_pill.o_ucc_new { color: #a9791b; background: #f6eed9; }
+.o_ucc_pill.o_ucc_failed { color: #c0392b; background: #f7e3e0; }
+.o_ucc_empty { color: #8b8792; padding: 16px; text-align: center; }
+
+/* "Get a connector" invitation, shown when no channel connector is installed. */
+.o_ucc_invite { display: flex; justify-content: center; align-items: flex-start; padding: 24px 12px; }
+.o_ucc_invite_card {
+    background: #fff;
+    border: 1px solid #e4e3e6;
+    border-top: 4px solid #714B67;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(20, 18, 24, .07);
+    padding: 32px 36px;
+    max-width: 640px;
+    width: 100%;
+}
+.o_ucc_invite_kicker { color: #714B67; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+.o_ucc_invite_title { margin: 6px 0 0; font-size: 26px; font-weight: 700; color: #1d2128; }
+.o_ucc_invite_lead { margin: 14px 0 22px; color: #4a4650; font-size: 15px; line-height: 1.55; }
+.o_ucc_invite_list { display: flex; flex-direction: column; gap: 10px; }
+.o_ucc_invite_item {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border: 1px solid #ebe9ed; border-radius: 10px; padding: 14px 16px; background: #faf9fb;
+}
+.o_ucc_invite_name { font-weight: 600; font-size: 15px; color: #1d2128; }
+.o_ucc_invite_name .fa { color: #714B67; }
+.o_ucc_invite_btn {
+    background: #714B67; color: #fff; font-weight: 600; font-size: 13.5px;
+    padding: 8px 16px; border-radius: 8px; text-decoration: none; white-space: nowrap;
+}
+.o_ucc_invite_btn:hover { background: #5c3a52; color: #fff; }
+.o_ucc_invite_more { margin: 20px 0 0; font-size: 13.5px; color: #7a7580; }
+.o_ucc_invite_more a { color: #714B67; font-weight: 600; text-decoration: none; }
+.o_ucc_invite_more a:hover { text-decoration: underline; }

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ucc_connection,ucc.connection,model_ucc_connection,ucc_base.group_ucc_manager,1,1,1,1
+access_ucc_mapping,ucc.mapping,model_ucc_mapping,ucc_base.group_ucc_manager,1,1,1,1
+access_ucc_record_link,ucc.record.link,model_ucc_record_link,ucc_base.group_ucc_manager,1,1,1,1
+access_ucc_job,ucc.job,model_ucc_job,ucc_base.group_ucc_manager,1,1,1,1
+access_ucc_payment_method_map,ucc.payment.method.map,model_ucc_payment_method_map,ucc_base.group_ucc_manager,1,1,1,1

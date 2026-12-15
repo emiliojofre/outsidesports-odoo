@@ -1,0 +1,670 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-04 10:19+0000\n"
+"PO-Revision-Date: 2026-11-04 10:19+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: ucc_base
+#. odoo-python
+#: code:addons/ucc_base/models/ucc_mapping.py:0
+msgid "'%s' is not a field of %s."
+msgstr "«%s» no es un campo de %s."
+
+#. module: ucc_base
+#. odoo-python
+#: code:addons/ucc_base/models/ucc_connection.py:0
+msgid "(no channel)"
+msgstr "(sin canal)"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid ""
+". On its own it has no store\n"
+"                            connection, no sync and nothing to configure — a GeekoDev"
+msgstr "común. Por sí solo no tiene conexión con ninguna tienda, ni sincronización, ni nada que configurar: es un"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<i class=\"fa fa-cubes\" role=\"img\" title=\"Products\"/>"
+msgstr "<i class=\"fa fa-cubes\" role=\"img\" title=\"Productos\"/>"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<i class=\"fa fa-plug me-1\" role=\"img\" title=\"Channel\"/>"
+msgstr "<i class=\"fa fa-plug me-1\" role=\"img\" title=\"Canal\"/>"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<i class=\"fa fa-shopping-cart\" role=\"img\" title=\"Orders\"/>"
+msgstr "<i class=\"fa fa-shopping-cart\" role=\"img\" title=\"Pedidos\"/>"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<i class=\"o_ucc_dot o_ucc_done\"/>Done"
+msgstr "<i class=\"o_ucc_dot o_ucc_done\"/>Completado"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<i class=\"o_ucc_dot o_ucc_failbar\"/>Failed"
+msgstr "<i class=\"o_ucc_dot o_ucc_failbar\"/>Fallido"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<i class=\"o_ucc_dot o_ucc_pend\"/>Pending"
+msgstr "<i class=\"o_ucc_dot o_ucc_pend\"/>Pendiente"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<span class=\"o_ucc_lbl\">Orders imported</span>"
+msgstr "<span class=\"o_ucc_lbl\">Pedidos importados</span>"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<span class=\"o_ucc_lbl\">Products synced</span>"
+msgstr "<span class=\"o_ucc_lbl\">Productos sincronizados</span>"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "<span>Sync jobs</span>"
+msgstr "<span>Tareas de sincronización</span>"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_ucc_job__retry_after
+msgid "A failed job waits until this time before its next attempt (exponential back-off)."
+msgstr "Una tarea fallida espera hasta esta hora antes de su siguiente intento (retroceso exponencial)."
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Add a connector to get started"
+msgstr "Añada un conector para empezar"
+
+#. module: ucc_base
+#: model:ir.model.constraint,message:ucc_base.constraint_ucc_record_link_unique_record
+msgid "An Odoo record is bound only once per connection."
+msgstr "Un registro de Odoo solo se vincula una vez por conexión."
+
+#. module: ucc_base
+#: model:ir.model.constraint,message:ucc_base.constraint_ucc_record_link_unique_external
+msgid "An external id is bound only once per model and connection."
+msgstr "Un ID externo solo se vincula una vez por modelo y conexión."
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model:ir.model.fields,field_description:ucc_base.field_ucc_job__attempts
+msgid "Attempts"
+msgstr "Intentos"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_ucc_record_link
+msgid "Binding between an Odoo record and an external store id"
+msgstr "Vínculo entre un registro de Odoo y un ID de tienda externa"
+
+#. module: ucc_base
+#: model:ir.model.fields.selection,name:ucc_base.selection__ucc_mapping__direction__both
+msgid "Both"
+msgstr "Ambos"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__channel
+msgid "Channel"
+msgstr "Canal"
+
+#. module: ucc_base
+#: model:ir.ui.menu,name:ucc_base.ucc_menu_root model:res.groups,name:ucc_base.group_ucc_manager
+msgid "Commerce Connector"
+msgstr "Conector de comercio"
+
+#. module: ucc_base
+#: model:ir.actions.server,name:ucc_base.cron_run_pending_ir_actions_server
+msgid "Commerce Connector: run pending jobs"
+msgstr "Conector de comercio: ejecutar tareas pendientes"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_ucc_job
+msgid "Commerce connector background job"
+msgstr "Tarea en segundo plano del conector de comercio"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_ucc_mapping
+msgid "Commerce connector field mapping"
+msgstr "Asignación de campos del conector de comercio"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_ucc_payment_method_map
+msgid "Commerce connector payment method to journal mapping"
+msgstr "Asignación de método de pago a diario del conector de comercio"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_ucc_connection
+msgid "Commerce connector store connection"
+msgstr "Conexión de tienda del conector de comercio"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__auto_confirm_order
+msgid "Confirm imported orders"
+msgstr "Confirmar pedidos importados"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_ucc_connection__auto_invoice
+msgid "Confirm the order, then create and validate its invoice."
+msgstr "Confirmar el pedido y, a continuación, crear y validar su factura."
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_job__connection_id model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__connection_id model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__connection_id model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__connection_id
+msgid "Connection"
+msgstr "Conexión"
+
+#. module: ucc_base
+#: model:ir.actions.act_window,name:ucc_base.ucc_connection_action model:ir.actions.server,name:ucc_base.ucc_connection_menu_action model:ir.ui.menu,name:ucc_base.ucc_menu_connections
+msgid "Connections"
+msgstr "Conexiones"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Connector"
+msgstr "Conector"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__auto_invoice
+msgid "Create and post the invoice"
+msgstr "Crear y contabilizar la factura"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__create_uid model:ir.model.fields,field_description:ucc_base.field_ucc_job__create_uid model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__create_uid model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__create_uid model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__create_date model:ir.model.fields,field_description:ucc_base.field_ucc_job__create_date model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__create_date model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__create_date model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: ucc_base
+#: model:ir.actions.client,name:ucc_base.ucc_dashboard_client model:ir.ui.menu,name:ucc_base.ucc_menu_dashboard
+msgid "Dashboard"
+msgstr "Panel de control"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__direction
+msgid "Direction"
+msgstr "Dirección"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__display_name model:ir.model.fields,field_description:ucc_base.field_ucc_job__display_name model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__display_name model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__display_name model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model:ir.model.fields.selection,name:ucc_base.selection__ucc_job__state__done model_terms:ir.ui.view,arch_db:ucc_base.ucc_job_view_search
+msgid "Done"
+msgstr "Hecho"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__job_done_count
+msgid "Done jobs"
+msgstr "Tareas completadas"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_job__error model_terms:ir.ui.view,arch_db:ucc_base.ucc_job_view_form
+msgid "Error"
+msgstr "Error"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_product_product__ucc_sync_excluded model:ir.model.fields,field_description:ucc_base.field_product_template__ucc_sync_excluded
+msgid "Exclude from store sync"
+msgstr "Excluir de la sincronización con la tienda"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__external_id
+msgid "External"
+msgstr "Externo"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__external_key
+msgid "External Key"
+msgstr "Clave externa"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model:ir.model.fields.selection,name:ucc_base.selection__ucc_job__state__failed model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form model_terms:ir.ui.view,arch_db:ucc_base.ucc_job_view_search
+msgid "Failed"
+msgstr "Fallido"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__job_failed_count
+msgid "Failed jobs"
+msgstr "Tareas fallidas"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__odoo_field_id
+msgid "Field"
+msgstr "Campo"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__mapping_ids model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form
+msgid "Field mappings"
+msgstr "Asignaciones de campos"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Get it on Odoo Apps"
+msgstr "Obtenerlo en Odoo Apps"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "Healthy"
+msgstr "Correcto"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__id model:ir.model.fields,field_description:ucc_base.field_ucc_job__id model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__id model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__id model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__id
+msgid "ID"
+msgstr "ID"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Installed"
+msgstr "Instalado"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_ucc_connection__auto_register_payment
+msgid "Invoice the order, then register its payment in full."
+msgstr "Facturar el pedido y, a continuación, registrar su pago completo."
+
+#. module: ucc_base
+#: model:ir.actions.act_window,name:ucc_base.ucc_job_action model:ir.ui.menu,name:ucc_base.ucc_menu_jobs
+msgid "Jobs"
+msgstr "Tareas"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Jobs done"
+msgstr "Tareas completadas"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Jobs failed"
+msgstr "Tareas fallidas"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_ucc_connection__payment_journal_id
+msgid "Journal used when the order workflow registers a payment (else the Odoo default)."
+msgstr "Diario utilizado cuando el flujo del pedido registra un pago (si no, el predeterminado de Odoo)."
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Last 14 days"
+msgstr "Últimos 14 días"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__write_uid model:ir.model.fields,field_description:ucc_base.field_ucc_job__write_uid model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__write_uid model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__write_uid model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__write_date model:ir.model.fields,field_description:ucc_base.field_ucc_job__write_date model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__write_date model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__write_date model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Last pull"
+msgstr "Última extracción"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Loading dashboard…"
+msgstr "Cargando panel…"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_job__max_attempts
+msgid "Max Attempts"
+msgstr "Intentos máximos"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_job__model model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__model model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__model
+msgid "Model"
+msgstr "Modelo"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "More channels are on the way."
+msgstr "Pronto llegarán más canales."
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_product_template__ucc_sync_excluded
+msgid "Never export this product to the connected stores (export triggers and catalog exports skip it)."
+msgstr "No exportar nunca este producto a las tiendas conectadas (las exportaciones automáticas y las del catálogo lo omiten)."
+
+#. module: ucc_base
+#: model:ir.model.fields.selection,name:ucc_base.selection__ucc_job__state__new
+msgid "New"
+msgstr "Nuevo"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "No connection yet."
+msgstr "Aún no hay conexiones."
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "No jobs yet."
+msgstr "Aún no hay tareas."
+
+#. module: ucc_base
+#: model:ir.model.fields.selection,name:ucc_base.selection__ucc_mapping__direction__out
+msgid "Odoo -> Store"
+msgstr "Odoo -> Tienda"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_mapping__odoo_field
+msgid "Odoo Field"
+msgstr "Campo de Odoo"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.js:0
+msgid "Off"
+msgstr "Desactivado"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.js:0
+msgid "On"
+msgstr "Activado"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Open jobs"
+msgstr "Abrir tareas"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model:ir.model.fields,field_description:ucc_base.field_ucc_job__operation model_terms:ir.ui.view,arch_db:ucc_base.ucc_job_view_search
+msgid "Operation"
+msgstr "Operación"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Order status push"
+msgstr "Envío del estado del pedido"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form
+msgid "Order workflow"
+msgstr "Flujo del pedido"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form
+msgid "Orders"
+msgstr "Pedidos"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model:ir.model.fields,field_description:ucc_base.field_ucc_connection__order_count
+msgid "Orders imported"
+msgstr "Pedidos importados"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_job__payload
+msgid "Payload"
+msgstr "Carga útil"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__payment_method
+msgid "Payment Method"
+msgstr "Método de pago"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__payment_journal_id model:ir.model.fields,field_description:ucc_base.field_ucc_payment_method_map__journal_id
+msgid "Payment journal"
+msgstr "Diario de pagos"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__payment_method_map_ids model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form
+msgid "Payment method journals"
+msgstr "Diarios por método de pago"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form model_terms:ir.ui.view,arch_db:ucc_base.ucc_job_view_search
+msgid "Pending"
+msgstr "Pendiente"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__job_pending_count
+msgid "Pending jobs"
+msgstr "Tareas pendientes"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_ucc_mapping__odoo_field_id
+msgid "Pick the Odoo field; it fills in the technical name used by the sync."
+msgstr "Elija el campo de Odoo; se rellena su nombre técnico utilizado por la sincronización."
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_product_template
+msgid "Product"
+msgstr "Producto"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_product_product
+msgid "Product Variant"
+msgstr "Variante de producto"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form
+msgid "Products"
+msgstr "Productos"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model:ir.model.fields,field_description:ucc_base.field_ucc_connection__product_count
+msgid "Products synced"
+msgstr "Productos sincronizados"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__push_tracking
+msgid "Push tracking numbers"
+msgstr "Enviar números de seguimiento"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_stock_quant
+msgid "Quants"
+msgstr "Quants"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Recent jobs"
+msgstr "Tareas recientes"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Record"
+msgstr "Registro"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_connection__auto_register_payment
+msgid "Register the payment"
+msgstr "Registrar el pago"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_job__res_id model:ir.model.fields,field_description:ucc_base.field_ucc_record_link__res_id
+msgid "Res"
+msgstr "Res"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_ucc_job__retry_after
+msgid "Retry After"
+msgstr "Reintentar después de"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Revenue imported"
+msgstr "Ingresos importados"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_ucc_connection__payment_method_map_ids
+msgid "Route a specific store payment method to its own journal (else the payment journal above)."
+msgstr "Dirigir un método de pago concreto de la tienda a su propio diario (si no, el diario de pago anterior)."
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_sale_order
+msgid "Sales Order"
+msgstr "Pedido de venta"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Scheduled pull"
+msgstr "Extracción programada"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "See all GeekoDev connectors →"
+msgstr "Ver todos los conectores de GeekoDev →"
+
+#. module: ucc_base
+#: model:ir.model.fields,help:ucc_base.field_ucc_connection__push_tracking
+msgid "Send the carrier tracking number back to the store when a delivery is validated."
+msgstr "Devolver el número de seguimiento del transportista a la tienda cuando se valida una entrega."
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0 model:ir.model.fields,field_description:ucc_base.field_ucc_job__state
+msgid "State"
+msgstr "Estado"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_job_view_search
+msgid "Status"
+msgstr "Estado"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Stock import"
+msgstr "Importación de stock"
+
+#. module: ucc_base
+#: model:ir.model.fields.selection,name:ucc_base.selection__ucc_mapping__direction__in
+msgid "Store -> Odoo"
+msgstr "Tienda -> Odoo"
+
+#. module: ucc_base
+#: model:ir.model.fields,field_description:ucc_base.field_sale_order__ucc_payment_method
+msgid "Store payment method"
+msgstr "Método de pago de la tienda"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Sync health"
+msgstr "Estado de sincronización"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Sync jobs by state"
+msgstr "Tareas de sincronización por estado"
+
+#. module: ucc_base
+#. odoo-python
+#: code:addons/ucc_base/models/ucc_connection.py:0
+msgid "This action is not available for the %s channel."
+msgstr "Esta acción no está disponible para el canal %s."
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "This module is only the shared"
+msgstr "Este módulo es solo el"
+
+#. module: ucc_base
+#: model:ir.model,name:ucc_base.model_stock_picking
+msgid "Transfer"
+msgstr "Traslado"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Universal Commerce Connector"
+msgstr "Universal Commerce Connector"
+
+#. module: ucc_base
+#. odoo-python
+#: code:addons/ucc_base/models/ucc_mapping.py:0
+msgid "Unknown Odoo model '%s' in the field mapping."
+msgstr "Modelo de Odoo desconocido «%s» en la asignación de campos."
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "Webhooks"
+msgstr "Webhooks"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "When"
+msgstr "Cuándo"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "connector"
+msgstr "conector"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_form
+msgid "e.g. My store"
+msgstr "p. ej. Mi tienda"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "engine"
+msgstr "motor"
+
+#. module: ucc_base
+#: model_terms:ir.ui.view,arch_db:ucc_base.ucc_connection_view_kanban
+msgid "failed"
+msgstr "fallido"
+
+#. module: ucc_base
+#. odoo-javascript
+#: code:addons/ucc_base/static/src/dashboard/dashboard.xml:0
+msgid "plugs your store into it and unlocks everything."
+msgstr "de GeekoDev el que conecta su tienda y lo desbloquea todo."
