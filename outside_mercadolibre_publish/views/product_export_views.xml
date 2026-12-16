@@ -20,6 +20,7 @@
                 <field name="name" readonly="1"/>
                 <field name="default_code" readonly="1" optional="show"/>
                 <field name="product_brand_id" readonly="1" optional="show"/>
+                <field name="barcode" string="Código de barras" optional="show" readonly="product_variant_count > 1"/>
                 <field name="categ_id" readonly="1" optional="hide"/>
                 <field name="product_variant_count" string="Variantes" readonly="1" optional="show"/>
                 <field name="list_price" readonly="1" optional="show"/>
@@ -63,6 +64,8 @@
                 <filter name="no_package" string="Sin medidas de paquete"
                         domain="['|', '|', ('ml_package_length', '=', 0), ('ml_package_width', '=', 0), ('ml_package_height', '=', 0)]"/>
                 <filter name="no_category" string="Sin categoría ML" domain="[('ml_category_id', '=', False)]"/>
+                <filter name="no_barcode" string="Sin código de barras"
+                        domain="[('product_variant_ids.barcode', '=', False)]"/>
                 <separator/>
                 <filter name="queued" string="En cola" domain="[('ml_export_state', '=', 'queued')]"/>
                 <filter name="export_error" string="Con error" domain="[('ml_export_state', 'in', ('error', 'partial'))]"/>
