@@ -31,6 +31,9 @@ _logger = logging.getLogger(__name__)
 SITE_CURRENCY = {'MLC': 'CLP', 'MLA': 'ARS', 'MLM': 'MXN', 'MLB': 'BRL', 'MCO': 'COP', 'MLU': 'UYU', 'MPE': 'PEN'}
 TITLE_MAX = 60
 MAX_PICTURES = 10
+# ML exige 500 px en algún lado tras quitar los bordes blancos; recomienda 1200 x 1200 (zoom).
+MIN_PICTURE_SIDE = 500
+PICTURE_CANVAS = 1200
 # Atributos que se rellenan desde Odoo y se agregan aunque la categoría no los exija.
 USUAL_ATTRIBUTES = ('BRAND', 'MODEL', 'SELLER_SKU', 'GTIN')
 # Atributos propios de cada variante (en productos con variantes se toman de la variante, no de la lista común).
@@ -395,7 +398,10 @@ class OutsideMlPublish(models.TransientModel):
 
     @staticmethod
     def _to_jpeg(data):
-        """JPEG RGB sobre fondo blanco: Odoo 19 guarda las imágenes en WebP y ML no siempre las acepta."""
+        """JPEG RGB sobre fondo blanco: Odoo 19 guarda las imágenes en WebP y ML no siempre las acepta.
+
+        Una imagen chica (menos de 500 px en su lado mayor una vez quitados los bordes blancos, que ML descuenta) se
+        agranda: el producto ocupa el 90 % de un lienzo blanco de 1200 x 1200."""
         image = Image.open(io.BytesIO(data))
         image.load()
         if image.mode in ('RGBA', 'LA', 'P'):
@@ -405,6 +411,14 @@ class OutsideMlPublish(models.TransientModel):
             image = background
         elif image.mode != 'RGB':
             image = image.convert('RGB')
+        bbox = image.convert('L').point(lambda p: 255 if p < 245 else 0).getbbox()
+        content = image.crop(bbox) if bbox else image
+        if max(content.size) < MIN_PICTURE_SIDE:
+            scale = PICTURE_CANVAS * 0.9 / max(content.size)
+            content = content.resize((max(1, round(content.width * scale)), max(1, round(content.height * scale))),
+                                     Image.LANCZOS)
+            image = Image.new('RGB', (PICTURE_CANVAS, PICTURE_CANVAS), (255, 255, 255))
+            image.paste(content, ((PICTURE_CANVAS - content.width) // 2, (PICTURE_CANVAS - content.height) // 2))
         out = io.BytesIO()
         image.save(out, format='JPEG', quality=92)
         return out.getvalue()
@@ -527,6 +541,9 @@ class OutsideMlPublish(models.TransientModel):
                                        'POST', path)
         if causes:
             text += ':\n' + '\n'.join(causes)
+        sent = ', '.join(a.get('id') or '?' for a in payload.get('attributes') or [])
+        if sent:
+            text += '\n' + _('Atributos enviados: %s', sent)
         raise MercadoLibreError(text, status_code=response.status_code, error=body.get('error'))
 
     def _send_with_family_name(self, path, payload):
