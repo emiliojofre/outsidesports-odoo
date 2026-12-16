@@ -45,6 +45,15 @@ VARIATION_SYNONYMS = {'color': 'COLOR', 'talla': 'SIZE', 'tamano': 'SIZE', 'larg
                       'diametro tubo': 'DIAMETER', 'material': 'MATERIAL', 'modelo': 'MODEL'}
 
 
+def _short_title(name):
+    """El nombre en una línea, cortado en una palabra completa si pasa del máximo de ML."""
+    name = ' '.join((name or '').split())
+    if len(name) <= TITLE_MAX:
+        return name
+    cut = name[:TITLE_MAX + 1].rsplit(' ', 1)[0]
+    return cut if len(cut) >= TITLE_MAX // 2 else name[:TITLE_MAX]
+
+
 def _norm(text):
     text = unicodedata.normalize('NFKD', text or '').encode('ascii', 'ignore').decode('ascii')
     return ' '.join(text.lower().split())
@@ -158,13 +167,13 @@ class OutsideMlPublish(models.TransientModel):
             'is_multi': is_multi,
             # Con variantes, User Products: family_name obligatorio.
             'use_family_name': is_multi,
-            'title': (template.name or '')[:TITLE_MAX],
+            'title': _short_title(template.name),
             'description': self._plain_description(),
             'shipping_mode': self._preferred_shipping_mode(connection),
         }
-        weight = max(variants.mapped('weight') or [0])
-        if weight:
-            vals['package_weight'] = round(weight * 1000)
+        # Paquete: lo guardado en el producto (listado "Exportación de productos" o la última publicación).
+        vals.update(package_length=template.ml_package_length, package_width=template.ml_package_width,
+                    package_height=template.ml_package_height, package_weight=template._ml_package_weight_grams())
         self.write(vals)
         errors = []
         lines = []
@@ -186,7 +195,15 @@ class OutsideMlPublish(models.TransientModel):
                 'item_status': _('Ya vinculada') if linked else False,
             })
         self.env['outside.ml.publish.variant'].create(lines)
-        self._suggest_categories()
+        stored = (template.ml_category_id or '').strip().upper()
+        if stored:
+            try:
+                self._set_category(stored)
+            except MercadoLibreError as error:
+                errors.append(_('La categoría guardada en el producto (%s) no sirve: %s', stored, error))
+                self.category_id = False
+        if not self.env.context.get('ml_batch') or not self.category_id:
+            self._suggest_categories()
         if errors:
             self.result = '\n'.join(sorted(set(errors)))
 
@@ -314,6 +331,16 @@ class OutsideMlPublish(models.TransientModel):
             else:
                 line.value_name = name or self._attribute_default(attr_id)
                 line._match_value()
+
+    def _fill_batch_defaults(self):
+        """Exportación masiva: lo que en el asistente se elige a mano y tiene un valor seguro."""
+        self.ensure_one()
+        for line in self.attribute_ids.filtered(
+                lambda a: a.attr_id == 'EMPTY_GTIN_REASON' and not a.value_id and not a.value_name):
+            preferred = line.value_ids.filtered(lambda v: 'no tiene' in _norm(v.name) or 'codigo' in _norm(v.name))
+            value = (preferred or line.value_ids)[:1]
+            if value:
+                line.write({'value_id': value.id, 'value_name': value.name})
 
     def _load_mappings(self, attributes):
         """Atributos de Odoo que generan variantes -> atributo de ML de la categoría (sugerido por nombre)."""
@@ -568,6 +595,14 @@ class OutsideMlPublish(models.TransientModel):
             # Lo publicado y vinculado queda guardado aunque falle una variante posterior.
             self.env.cr.commit()
         if done:
+            # Lo usado queda en el producto para la próxima vez (y para el listado de exportación).
+            template_vals = {'ml_category_id': self.category_id, 'ml_category_name': self.category_name}
+            for field in ('length', 'width', 'height'):
+                if self['package_%s' % field] > 0:
+                    template_vals['ml_package_%s' % field] = self['package_%s' % field]
+            if self.package_weight > 0:
+                template_vals['ml_package_weight'] = self.package_weight / 1000.0
+            self.product_tmpl_id.sudo().write(template_vals)
             body = _('Publicado en Mercado Libre (%s):', connection.name) + '\n' + '\n'.join(
                 '%s: %s %s %s' % (line.product_id.display_name, line.item_id, line.item_status, line.permalink or '')
                 for line in done)
