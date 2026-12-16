@@ -66,7 +66,7 @@
                 <separator/>
                 <filter name="queued" string="En cola" domain="[('ml_export_state', '=', 'queued')]"/>
                 <filter name="export_error" string="Con error" domain="[('ml_export_state', 'in', ('error', 'partial'))]"/>
-                <filter name="excluded" string="Excluidos de la sincronización" domain="[('ucc_sync_excluded', '=', True)]"/>
+                <filter name="excluded" string="Excluidos de la sincronización" domain="[('product_variant_ids.ucc_sync_excluded', '=', True)]"/>
                 <group>
                     <filter name="group_brand" string="Marca" context="{'group_by': 'product_brand_id'}"/>
                     <filter name="group_categ" string="Categoría" context="{'group_by': 'categ_id'}"/>
