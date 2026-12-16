@@ -1,6 +1,6 @@
 {
     'name': 'Outside Sports: publicar productos en Mercado Libre',
-    'version': '19.0.2.2.0',
+    'version': '19.0.2.3.0',
     'summary': 'Crea las publicaciones de Mercado Libre de un producto (una por variante) o de muchos a la vez (Exportación de productos) y las deja vinculadas',
     'category': 'Sales/Sales',
     'author': 'Outside Sports',

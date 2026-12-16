@@ -37,7 +37,7 @@ PICTURE_CANVAS = 1200
 # Atributos que se rellenan desde Odoo y se agregan aunque la categoría no los exija.
 USUAL_ATTRIBUTES = ('BRAND', 'MODEL', 'SELLER_SKU', 'GTIN')
 # Atributos propios de cada variante (en productos con variantes se toman de la variante, no de la lista común).
-PER_VARIANT_ATTRIBUTES = ('SELLER_SKU', 'GTIN')
+PER_VARIANT_ATTRIBUTES = ('SELLER_SKU', 'GTIN', 'PART_NUMBER')
 # Medidas del paquete (Mercado Envíos las necesita para calcular el envío).
 PACKAGE_ATTRIBUTES = {'SELLER_PACKAGE_LENGTH': ('package_length', 'cm'),
                       'SELLER_PACKAGE_WIDTH': ('package_width', 'cm'),
@@ -131,6 +131,14 @@ class OutsideMlPublish(models.TransientModel):
         template = self.product_tmpl_id
         brand = template['product_brand_id'] if 'product_brand_id' in template._fields else False
         return brand.name if brand else ''
+
+    def _part_number(self, variant):
+        """Número de pieza: referencia del fabricante, si no la referencia interna (en Galfer, Schwalbe... es la del
+        fabricante)."""
+        template = self.product_tmpl_id
+        if 'manufacturer_pref' in template._fields and template.manufacturer_pref and not self.is_multi:
+            return template.manufacturer_pref
+        return variant.default_code or ''
 
     def _model_name(self):
         """Modelo: código del fabricante, si no el nombre sin la marca."""
@@ -279,6 +287,7 @@ class OutsideMlPublish(models.TransientModel):
             'MODEL': self._model_name(),
             'SELLER_SKU': product.default_code or '',
             'GTIN': product.barcode or '',
+            'PART_NUMBER': self._part_number(product),
         }.get(attr_id, '')
 
     def _load_attributes(self):
@@ -493,6 +502,8 @@ class OutsideMlPublish(models.TransientModel):
         # SKU siempre de la variante: ML lo marca "oculto" en la categoría y sin él no se puede volver a vincular.
         attributes.append({'id': 'SELLER_SKU', 'value_name': variant.default_code})
         if self.is_multi:
+            if self.attribute_ids.filtered(lambda a: a.attr_id == 'PART_NUMBER'):
+                attributes.append({'id': 'PART_NUMBER', 'value_name': self._part_number(variant)})
             gtin_line = self.attribute_ids.filtered(lambda a: a.attr_id == 'GTIN')
             if variant.barcode and gtin_line:
                 attributes.append({'id': 'GTIN', 'value_name': variant.barcode})
