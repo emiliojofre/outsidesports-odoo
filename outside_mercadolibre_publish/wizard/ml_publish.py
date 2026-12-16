@@ -489,9 +489,10 @@ class OutsideMlPublish(models.TransientModel):
         self.ensure_one()
         variant = line.product_id
         mapped = {m.option_id.ml_id for m in self.mapping_ids if m.option_id}
-        attributes = self._common_attributes(exclude=mapped)
+        attributes = [a for a in self._common_attributes(exclude=mapped) if a['id'] != 'SELLER_SKU']
+        # SKU siempre de la variante: ML lo marca "oculto" en la categoría y sin él no se puede volver a vincular.
+        attributes.append({'id': 'SELLER_SKU', 'value_name': variant.default_code})
         if self.is_multi:
-            attributes.append({'id': 'SELLER_SKU', 'value_name': variant.default_code})
             gtin_line = self.attribute_ids.filtered(lambda a: a.attr_id == 'GTIN')
             if variant.barcode and gtin_line:
                 attributes.append({'id': 'GTIN', 'value_name': variant.barcode})

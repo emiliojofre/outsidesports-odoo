@@ -70,6 +70,8 @@ class OutsideMlPublishBatch(models.TransientModel):
         missing = template._ml_missing_package()
         if missing:
             problems.append(_('Faltan medidas del paquete: %s', ', '.join(missing)))
+        if variants.filtered(lambda v: not v.barcode):
+            notes.append(_('Sin código de barras: algunas categorías y marcas lo exigen'))
         if not template.ml_category_id:
             notes.append(_('Categoría: la que sugiera ML'))
         if len(' '.join((template.name or '').split())) > 60:
