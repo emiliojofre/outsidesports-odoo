@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="outside_ml_publish_batch_form" model="ir.ui.view">
+        <field name="name">outside.ml.publish.batch.form</field>
+        <field name="model">outside.ml.publish.batch</field>
+        <field name="arch" type="xml">
+            <form string="Publicar en Mercado Libre">
+                <group>
+                    <group>
+                        <field name="connection_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="listing_type_id"/>
+                        <field name="condition"/>
+                        <field name="free_shipping"/>
+                    </group>
+                    <group>
+                        <field name="ready_count"/>
+                        <field name="blocked_count"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    Cada producto se publica como en el botón del producto: una publicación por variante con stock,
+                    categoría sugerida por ML (o la de la columna "Categoría ML") y sus atributos obligatorios
+                    completados desde Odoo. Si a uno le falta un atributo que Odoo no tiene, queda con error y se
+                    publica desde su botón. Puede quitar filas antes de continuar.
+                </p>
+                <field name="line_ids" nolabel="1">
+                    <list create="0" editable="bottom" decoration-danger="blocked">
+                        <field name="product_tmpl_id" options="{'no_open': True}"/>
+                        <field name="default_code"/>
+                        <field name="to_publish"/>
+                        <field name="blocked" widget="boolean"/>
+                        <field name="warning"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_queue" type="object" string="Dejar en cola" class="btn-primary"
+                            icon="fa-upload"
+                            confirm="Se crearán publicaciones reales en Mercado Libre para los productos listos. ¿Continuar?"/>
+                    <button special="cancel" string="Cancelar" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

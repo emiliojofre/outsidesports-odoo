@@ -48,6 +48,8 @@
         </field>
     </record>
 
-    <menuitem id="ucc_menu_record_links" parent="ucc_menu_root"
-              action="ucc_record_link_product_action" sequence="15"/>
+    <!-- Outside Sports: "Catálogo de productos" agrupa los vínculos y la exportación (outside_mercadolibre_publish). -->
+    <menuitem id="ucc_menu_catalog" name="Catálogo de productos" parent="ucc_menu_root" sequence="15"/>
+    <menuitem id="ucc_menu_record_links" parent="ucc_menu_catalog"
+              action="ucc_record_link_product_action" sequence="10"/>
 </odoo>

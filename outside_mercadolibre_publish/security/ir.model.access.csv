@@ -6,3 +6,5 @@ access_outside_ml_publish_attribute_value,outside.ml.publish.attribute.value,mod
 access_outside_ml_publish_variant,outside.ml.publish.variant,model_outside_ml_publish_variant,ucc_base.group_ucc_manager,1,1,1,1
 access_outside_ml_publish_mapping,outside.ml.publish.mapping,model_outside_ml_publish_mapping,ucc_base.group_ucc_manager,1,1,1,1
 access_outside_ml_publish_mapping_option,outside.ml.publish.mapping.option,model_outside_ml_publish_mapping_option,ucc_base.group_ucc_manager,1,1,1,1
+access_outside_ml_publish_batch,outside.ml.publish.batch,model_outside_ml_publish_batch,ucc_base.group_ucc_manager,1,1,1,1
+access_outside_ml_publish_batch_line,outside.ml.publish.batch.line,model_outside_ml_publish_batch_line,ucc_base.group_ucc_manager,1,1,1,1
