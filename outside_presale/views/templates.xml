@@ -30,7 +30,7 @@
     <template id="cta_wrapper_presale" inherit_id="website_sale.cta_wrapper" name="Venta en verde: botón">
         <xpath expr="//div[@id='add_to_cart_wrap']" position="before">
             <t t-set="presale_green" t-value="product_variant and website.presale_enabled and website._presale_is_green(product_variant)"/>
-            <t t-set="presale_info" t-value="presale_green and website._presale_info(product_variant)"/>
+            <t t-set="presale_info" t-value="product_variant and website.presale_enabled and website._presale_info(product_variant)"/>
         </xpath>
         <xpath expr="//a[@id='add_to_cart']" position="attributes">
             <attribute name="t-attf-class" add="#{presale_green and 'o_presale_btn' or ''}" separator=" "/>
@@ -38,7 +38,11 @@
         <xpath expr="//div[@id='add_to_cart_wrap']" position="after">
             <div t-if="presale_info" class="o_presale_note w-100">
                 <span class="badge o_presale_badge">VENTA EN VERDE</span>
-                Se agrega a un carrito aparte de <t t-out="presale_info['brand'].name"/>.
+                <t t-if="presale_green">Se agrega a un carrito aparte de <t t-out="presale_info['brand'].name"/>.</t>
+                <t t-else="">
+                    Stock inmediato: <t t-out="int(website._presale_real_qty(product_variant))"/>;
+                    lo que pidas por sobre eso va al carrito verde de <t t-out="presale_info['brand'].name"/>.
+                </t>
                 <t t-if="presale_info['date']">Entrega estimada: <strong t-out="presale_info['date'].strftime('%d/%m/%Y')"/>.</t>
                 Disponibles en verde: <t t-out="int(presale_info['remaining'])"/>.
             </div>

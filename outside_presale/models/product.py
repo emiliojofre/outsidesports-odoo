@@ -16,6 +16,14 @@ class ProductTemplate(models.Model):
         return super()._get_ribbon(
             price_vals=price_vals, auto_assign_ribbons=auto_assign_ribbons, variant=variant)
 
+    def _get_additionnal_combination_info(self, product_or_template, quantity, uom, date, website):
+        res = super()._get_additionnal_combination_info(product_or_template, quantity, uom, date, website)
+        # La disponibilidad incluye el cupo en verde: no mostrar "N unidades en existencia".
+        if (website and website.presale_enabled and product_or_template.is_product_variant
+                and website._presale_info(product_or_template)):
+            res['show_availability'] = False
+        return res
+
 
 class ProductRibbon(models.Model):
     _inherit = 'product.ribbon'

@@ -30,7 +30,7 @@ class Website(models.Model):
         data = {}
         for line in PurchaseLine.search(PurchaseLine._presale_active_domain()):
             brand = line.product_id.product_brand_id
-            if not brand:
+            if not brand or line.qty_received > 0:
                 continue
             info = data.setdefault(line.product_id.id, {
                 'qty': 0.0, 'sold': 0.0, 'date': False, 'brand': brand,

@@ -71,10 +71,18 @@ class PurchaseOrderLine(models.Model):
             ('display_type', '=', False),
         ]
 
-    @api.depends('product_qty', 'presale_sale_line_ids.product_uom_qty', 'presale_sale_line_ids.state')
+    @api.depends('product_qty', 'qty_received',
+                 'presale_sale_line_ids.product_uom_qty', 'presale_sale_line_ids.state')
     def _compute_presale_qty(self):
         for line in self:
             sold = sum(line.presale_sale_line_ids.filtered(
                 lambda sol: sol.state == 'sale').mapped('product_uom_qty'))
             line.presale_sold_qty = sold
-            line.presale_remaining_qty = max(line.product_qty - sold, 0.0)
+            # Al llegar la mercadería deja de venderse en verde: pasa a ser stock normal
+            # (menos lo reservado por los pedidos en verde).
+            line.presale_remaining_qty = (
+                0.0 if line.qty_received > 0 else max(line.product_qty - sold, 0.0))
+
+    def _presale_arrived(self):
+        """La mercadería de esta línea ya llegó (puede reservarse para los pedidos en verde)."""
+        return any(line.qty_received > 0 for line in self)
