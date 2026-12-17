@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Encabezado: el carrito normal cuenta solo lo normal y se agrega un carrito verde por marca -->
+    <template id="header_cart_link_presale" inherit_id="website_sale.header_cart_link" name="Carritos venta en verde">
+        <xpath expr="//t[@t-set='website_sale_cart_quantity']" position="after">
+            <t t-if="website.presale_enabled and website._presale_is_active()"
+               t-set="website_sale_cart_quantity" t-value="website._presale_regular_cart_qty()"/>
+        </xpath>
+        <xpath expr="//li[contains(@t-attf-class, 'o_wsale_my_cart')]/a" position="attributes">
+            <attribute name="t-att-href">'/shop/cart?carrito=normal' if website.presale_enabled and website._presale_is_active() else '/shop/cart'</attribute>
+        </xpath>
+        <xpath expr="//li[contains(@t-attf-class, 'o_wsale_my_cart')]" position="after">
+            <t t-if="website.presale_enabled and show_cart">
+                <li t-foreach="website._presale_header_carts()" t-as="pc"
+                    t-attf-class="o_presale_my_cart #{_item_class}" t-att-data-presale-order="pc['id']">
+                    <a t-att-href="pc['url']" t-attf-class="#{_link_class}"
+                       t-att-title="'VENTA EN VERDE %s%s' % (pc['brand'], pc['date'] and (' - entrega estimada ' + pc['date']) or '')">
+                        <div t-attf-class="#{_icon_wrap_class}">
+                            <i class="fa fa-shopping-cart fa-stack o_presale_icon"/>
+                            <sup t-attf-class="o_presale_cart_qty badge #{_badge_class}" t-out="pc['qty']"/>
+                        </div>
+                        <span t-attf-class="o_presale_cart_label #{_text_class}">Verde <t t-out="pc['brand']"/></span>
+                    </a>
+                </li>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Página de producto: botón verde y fecha estimada -->
+    <template id="cta_wrapper_presale" inherit_id="website_sale.cta_wrapper" name="Venta en verde: botón">
+        <xpath expr="//div[@id='add_to_cart_wrap']" position="before">
+            <t t-set="presale_green" t-value="product_variant and website.presale_enabled and website._presale_is_green(product_variant)"/>
+            <t t-set="presale_info" t-value="presale_green and website._presale_info(product_variant)"/>
+        </xpath>
+        <xpath expr="//a[@id='add_to_cart']" position="attributes">
+            <attribute name="t-attf-class" add="#{presale_green and 'o_presale_btn' or ''}" separator=" "/>
+        </xpath>
+        <xpath expr="//div[@id='add_to_cart_wrap']" position="after">
+            <div t-if="presale_info" class="o_presale_note w-100">
+                <span class="badge o_presale_badge">VENTA EN VERDE</span>
+                Se agrega a un carrito aparte de <t t-out="presale_info['brand'].name"/>.
+                <t t-if="presale_info['date']">Entrega estimada: <strong t-out="presale_info['date'].strftime('%d/%m/%Y')"/>.</t>
+                Disponibles en verde: <t t-out="int(presale_info['remaining'])"/>.
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Carrito: pestañas carrito normal / carritos verdes -->
+    <template id="presale_cart_switcher" name="Venta en verde: selector de carrito">
+        <t t-set="presale_carts" t-value="website.presale_enabled and website._presale_header_carts() or []"/>
+        <t t-set="presale_order" t-value="website_sale_order and website_sale_order.presale_brand_id and website_sale_order"/>
+        <div t-if="presale_carts or presale_order" class="o_presale_switcher d-flex flex-wrap gap-2 mb-3">
+            <a t-attf-href="/shop/cart?carrito=normal"
+               t-attf-class="btn btn-sm #{'btn-dark' if not presale_order else 'btn-outline-dark'}">
+                <i class="fa fa-shopping-cart me-1"/>Carrito normal
+            </a>
+            <a t-foreach="presale_carts" t-as="pc" t-att-href="pc['url']"
+               t-attf-class="btn btn-sm #{'o_presale_tab_active' if pc['active'] else 'o_presale_tab'}">
+                <i class="fa fa-shopping-cart me-1"/>Verde <t t-out="pc['brand']"/>
+                <span class="badge bg-light text-dark ms-1" t-out="pc['qty']"/>
+            </a>
+        </div>
+    </template>
+
+    <template id="cart_presale" inherit_id="website_sale.cart" name="Venta en verde: carrito">
+        <xpath expr="//div[@id='shop_cart']/div[1]" position="before">
+            <t t-call="outside_presale.presale_cart_switcher"/>
+        </xpath>
+    </template>
+
+    <template id="checkout_layout_presale" inherit_id="website_sale.checkout_layout" name="Venta en verde: checkout">
+        <xpath expr="//t[@t-set='body_classname']" position="after">
+            <t t-if="website_sale_order and website_sale_order.presale_brand_id"
+               t-set="body_classname" t-value="body_classname + ' o_presale_checkout'"/>
+        </xpath>
+        <xpath expr="//t[@t-out='0']" position="before">
+            <div t-if="website_sale_order and website_sale_order.presale_brand_id" class="o_presale_banner mb-3">
+                <i class="fa fa-leaf me-2"/>
+                <strong>VENTA EN VERDE <t t-out="website_sale_order.presale_brand_id.name"/></strong>
+                <t t-if="website_sale_order.presale_date">
+                    — entrega estimada <t t-out="website_sale_order.presale_date.strftime('%d/%m/%Y')"/>
+                </t>
+                <div class="small">Este pedido se despacha cuando llegue la mercadería. Tu carrito normal se cierra por separado.</div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

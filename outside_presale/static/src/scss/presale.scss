@@ -1,0 +1,86 @@
+$o-presale-green: #1e8e3e;
+$o-presale-green-dark: #176f30;
+
+.o_presale_my_cart {
+    .o_presale_icon {
+        color: $o-presale-green;
+    }
+    .o_presale_cart_qty {
+        background-color: $o-presale-green !important;
+        color: #fff;
+    }
+    .o_presale_cart_label {
+        color: $o-presale-green;
+        font-weight: 600;
+    }
+}
+
+@mixin o-presale-btn {
+    background-color: $o-presale-green !important;
+    border-color: $o-presale-green !important;
+    color: #fff !important;
+    &:hover, &:focus {
+        background-color: $o-presale-green-dark !important;
+        border-color: $o-presale-green-dark !important;
+    }
+}
+
+// Página de producto
+#add_to_cart.o_presale_btn {
+    @include o-presale-btn;
+}
+
+// Listado: tarjeta con ribbon VENTA EN VERDE -> botón de carrito verde
+.oe_product:has(.o_presale_ribbon),
+.o_wsale_product_grid_wrapper:has(.o_presale_ribbon) {
+    .o_wsale_product_btn .btn,
+    .a-submit,
+    .btn-primary {
+        @include o-presale-btn;
+    }
+}
+
+.o_presale_note {
+    color: $o-presale-green-dark;
+    font-size: 0.9rem;
+}
+
+.o_presale_badge {
+    background-color: $o-presale-green;
+    color: #fff;
+}
+
+// Selector de carritos en /shop/cart
+.o_presale_tab {
+    border: 1px solid $o-presale-green;
+    color: $o-presale-green;
+    &:hover {
+        background-color: $o-presale-green;
+        color: #fff;
+    }
+}
+.o_presale_tab_active {
+    background-color: $o-presale-green;
+    border: 1px solid $o-presale-green;
+    color: #fff;
+    &:hover {
+        color: #fff;
+    }
+}
+
+// Checkout de un carrito verde
+.o_presale_banner {
+    background-color: $o-presale-green;
+    color: #fff;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+.o_presale_checkout {
+    .oe_website_sale .btn-primary {
+        @include o-presale-btn;
+    }
+    .o_wizard .o_wizard_step_active,
+    .o_wizard_circle_active {
+        color: $o-presale-green;
+    }
+}

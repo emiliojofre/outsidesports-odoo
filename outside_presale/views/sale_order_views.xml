@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_presale" model="ir.ui.view">
+        <field name="name">sale.order.form.presale</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-success mb-0" role="status" invisible="not presale_brand_id">
+                    <i class="fa fa-leaf"/> <strong>VENTA EN VERDE</strong> —
+                    <field name="presale_brand_id" readonly="1" class="oe_inline"/>,
+                    entrega estimada <field name="presale_date" class="oe_inline"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="after">
+                <field name="presale_purchase_id" optional="hide" column_invisible="not parent.presale_brand_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_presale" model="ir.ui.view">
+        <field name="name">sale.order.search.presale</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                <filter name="presale" string="Venta en verde" domain="[('presale_brand_id', '!=', False)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='customer']" position="after">
+                <filter name="group_presale_brand" string="Venta en verde (marca)" context="{'group_by': 'presale_brand_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

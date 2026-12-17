@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_website_form_presale" model="ir.ui.view">
+        <field name="name">website.form.presale</field>
+        <field name="model">website</field>
+        <field name="inherit_id" ref="website.view_website_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='domain']" position="inside">
+                <field name="presale_enabled"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

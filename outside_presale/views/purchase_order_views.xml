@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_presale" model="ir.ui.view">
+        <field name="name">purchase.order.form.presale</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_presale_start" type="object" string="Activar venta en verde"
+                        class="btn-success" invisible="state != 'purchase' or presale_active"/>
+                <button name="action_presale_stop" type="object" string="Terminar venta en verde"
+                        invisible="not presale_active"
+                        confirm="Los productos dejarán de ofrecerse en verde en el B2B. ¿Continuar?"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" name="action_view_presale_sales" type="object"
+                        icon="fa-leaf" invisible="not presale_sale_order_count">
+                    <field name="presale_sale_order_count" widget="statinfo" string="Ventas en verde"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-success mb-0" role="status" invisible="not presale_active">
+                    <i class="fa fa-leaf"/> <strong>VENTA EN VERDE activa</strong>: los productos se ofrecen
+                    en preventa en el B2B cuando se agota su stock.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="presale_active" invisible="1"/>
+                <field name="presale_date" invisible="not presale_active" required="presale_active"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="before">
+                <field name="presale_sold_qty" optional="show" column_invisible="not parent.presale_active"/>
+                <field name="presale_remaining_qty" optional="show" column_invisible="not parent.presale_active"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_search_presale" model="ir.ui.view">
+        <field name="name">purchase.order.search.presale</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="presale_active" string="Venta en verde" domain="[('presale_active', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ribbon_presale" model="product.ribbon">
+        <field name="name">VENTA EN VERDE</field>
+        <field name="bg_color">#1e8e3e</field>
+        <field name="text_color">#FFFFFF</field>
+        <field name="position">left</field>
+        <field name="style">ribbon</field>
+        <field name="assign">manual</field>
+        <field name="sequence">1</field>
+    </record>
+</odoo>
