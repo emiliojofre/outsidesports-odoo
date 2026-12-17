@@ -153,6 +153,11 @@ class Website(models.Model):
             return regular
         if presale_id and order.id != presale_id:
             request.session.pop(PRESALE_SESSION_KEY, None)
+            if not order:
+                # Se cerró el carrito verde: se retoma el carrito normal.
+                order = self._presale_search_regular_cart()
+                request.session[CART_SESSION_KEY] = order.id
+                request.session['website_sale_cart_quantity'] = order.cart_quantity
         return order
 
     def _presale_is_active(self):
