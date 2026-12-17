@@ -637,6 +637,21 @@ class OutsideMlPublish(models.TransientModel):
                 for line in done)
             self.product_tmpl_id.message_post(body=body)
             _logger.info('Publicado en Mercado Libre: %s', ', '.join(line.item_id for line in done))
+        if not self.env.context.get('ml_batch'):
+            # Botón del producto: el listado "Exportación de productos" muestra este resultado (la exportación masiva
+            # escribe el suyo).
+            parts = []
+            if done:
+                parts.append(_('Publicadas %s: %s', len(done), ', '.join(
+                    '%s %s' % (line.default_code, line.item_id) for line in done)))
+            parts += ['%s: %s' % (line.default_code, line.error) for line in failed]
+            parts += ['%s: %s' % (line.default_code, line.error) for line in done if line.error]
+            self.product_tmpl_id.sudo().write({
+                'ml_export_state': 'error' if not done else ('partial' if failed else 'done'),
+                'ml_export_message': '\n'.join(parts),
+                'ml_export_date': fields.Datetime.now(),
+                'ml_export_options': False,
+            })
         if failed or any(line.error for line in done):
             self.write({
                 'result': _('Publicadas: %(done)s. Con error: %(failed)s. Vea la columna Resultado de cada variante.',
