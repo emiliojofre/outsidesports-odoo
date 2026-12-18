@@ -13,6 +13,8 @@
                 <field name="total_qty_system" sum="Total"/>
                 <field name="total_qty_counted" sum="Total"/>
                 <field name="total_qty_difference" sum="Total"/>
+                <field name="review_pending_count" string="Pendientes" optional="show"
+                       decoration-warning="review_pending_count &gt; 0"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'submitted'" decoration-success="state == 'done'"/>
             </list>
@@ -27,7 +29,7 @@
                 <header>
                     <button name="action_generate_moves" type="object" string="Generar movimientos"
                             class="btn-primary" invisible="state != 'submitted'"
-                            confirm="Se generará un presupuesto con lo vendido y devoluciones sin validar de lo contado de más. ¿Continuar?"/>
+                            confirm="Se generará un presupuesto con lo vendido y devoluciones sin validar de lo contado de más. Lo contado de más sin una venta que lo respalde quedará pendiente de revisión. ¿Continuar?"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -47,6 +49,11 @@
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not review_pending_count">
+                        <field name="review_pending_count" class="fw-bold"/> producto(s) pendientes de revisión:
+                        el cliente contó más unidades que el stock en Odoo y no hay una venta que respalde
+                        la devolución, así que no se generó movimiento para ellos.
+                    </div>
                     <group>
                         <group>
                             <field name="location_id" readonly="1"/>
@@ -60,13 +67,16 @@
                     </group>
                     <field name="note" placeholder="Sin comentario del cliente" readonly="1"/>
                     <field name="line_ids" readonly="1">
-                        <list>
+                        <list decoration-warning="review_pending">
+                            <field name="review_pending" column_invisible="1"/>
                             <field name="product_id"/>
                             <field name="qty_system" sum="Total"/>
                             <field name="qty_counted" sum="Total"/>
                             <field name="qty_difference" sum="Total"
                                    decoration-warning="qty_difference &gt; 0"
                                    decoration-danger="qty_difference &lt; 0"/>
+                            <field name="review_reason" string="Pendiente de revisión"
+                                   optional="show" invisible="not review_pending"/>
                             <field name="product_uom_id" string="Unidad" optional="hide"/>
                         </list>
                     </field>
@@ -87,6 +97,8 @@
                 <field name="line_ids" string="Producto" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
                 <group>
                     <filter name="pending" string="Sin movimientos" domain="[('state', '=', 'submitted')]"/>
+                    <filter name="review_pending" string="Pendientes de revisión"
+                            domain="[('review_pending_count', '&gt;', 0)]"/>
                     <filter name="group_location" string="Ubicación" context="{'group_by': 'location_id'}"/>
                 </group>
             </search>

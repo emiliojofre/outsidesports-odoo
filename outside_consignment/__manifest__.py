@@ -1,6 +1,6 @@
 {
     'name': 'Outside Sports - Gestión de consignaciones',
-    'version': '19.0.1.3.1',
+    'version': '19.0.1.4.0',
     'category': 'Inventory/Inventory',
     'summary': 'Ubicaciones de consignación por cliente y conteos desde el portal B2B',
     'description': """
