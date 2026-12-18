@@ -318,4 +318,12 @@
         </t>
     </template>
 
+    <!-- Checkout B2B: la facturación es siempre la empresa del cliente; no se
+         ofrece agregar otra dirección de facturación. -->
+    <template id="checkout_no_new_billing" inherit_id="website_sale.billing_address_list">
+        <xpath expr="//a[contains(@t-attf-class, 'o_add_billing_address_btn')]" position="attributes">
+            <attribute name="t-if">not website.b2b_login_required</attribute>
+        </xpath>
+    </template>
+
 </odoo>
