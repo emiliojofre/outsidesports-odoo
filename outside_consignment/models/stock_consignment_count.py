@@ -61,6 +61,9 @@ class StockConsignmentCount(models.Model):
         string='Devoluciones', readonly=True, copy=False,
         help='Devoluciones sin validar de las diferencias negativas del conteo.')
     return_picking_count = fields.Integer(compute='_compute_return_picking_count')
+    review_pending_count = fields.Integer(
+        string='Pendientes de revisión', compute='_compute_review_pending_count',
+        store=True)
 
     @api.depends('line_ids.qty_system', 'line_ids.qty_counted')
     def _compute_totals(self):
@@ -68,6 +71,11 @@ class StockConsignmentCount(models.Model):
             count.total_qty_system = sum(count.line_ids.mapped('qty_system'))
             count.total_qty_counted = sum(count.line_ids.mapped('qty_counted'))
             count.total_qty_difference = count.total_qty_system - count.total_qty_counted
+
+    @api.depends('line_ids.review_pending')
+    def _compute_review_pending_count(self):
+        for count in self:
+            count.review_pending_count = len(count.line_ids.filtered('review_pending'))
 
     @api.depends('return_picking_ids')
     def _compute_return_picking_count(self):
@@ -178,9 +186,12 @@ class StockConsignmentCount(models.Model):
 
     def _consignment_check(self):
         """Valida el conteo antes de generar movimientos. Devuelve
-        (to_sell, return_plan) o lanza UserError con todos los problemas.
+        (to_sell, return_plan, pending) o lanza UserError con todos los
+        problemas que impiden generar movimientos.
 
-        return_plan = {stock.picking: [(stock.move, cantidad), ...]}"""
+        return_plan = {stock.picking: [(stock.move, cantidad), ...]}
+        pending = [(línea, motivo), ...]: sobrantes sin venta que respalde una
+        devolución; no bloquean, quedan pendientes de revisión."""
         self.ensure_one()
         errors = []
         location = self.location_id
@@ -214,28 +225,26 @@ class StockConsignmentCount(models.Model):
                 errors.append(self.env._('%s está archivado.', product.display_name))
 
         return_plan = {}
+        pending = []
         for line in to_return:
             product = line.product_id
             qty_needed = -line.qty_difference
             order, moves = self._consignment_returnable_moves(product)
             if not order:
-                errors.append(self.env._(
-                    '%(product)s: el cliente contó %(qty)s unidades más que el stock en Odoo, '
-                    'pero no hay ninguna venta de consignación de este producto desde %(location)s '
-                    'ni una venta desde otra bodega con factura de menos de %(months)s meses '
-                    'para devolver.',
-                    product=product.display_name, qty=self._fmt_qty(qty_needed),
-                    location=location.display_name,
-                    months=self._CONSIGNMENT_RETURN_INVOICE_MONTHS))
+                pending.append((line, self.env._(
+                    'Sobran %(qty)s: sin venta desde %(location)s ni venta desde otra bodega '
+                    'con factura de menos de %(months)s meses.',
+                    qty=self._fmt_qty(qty_needed), location=location.display_name,
+                    months=self._CONSIGNMENT_RETURN_INVOICE_MONTHS)))
                 continue
             available = sum(qty for _move, qty in moves)
             if float_compare(available, qty_needed,
                              precision_rounding=product.uom_id.rounding) < 0:
-                errors.append(self.env._(
-                    '%(product)s: hay que devolver %(needed)s unidades, pero la última venta '
-                    'que se puede devolver (%(order)s) solo tiene %(available)s por devolver.',
-                    product=product.display_name, needed=self._fmt_qty(qty_needed),
-                    order=order.name, available=self._fmt_qty(available)))
+                pending.append((line, self.env._(
+                    'Sobran %(needed)s, pero la última venta que se puede devolver '
+                    '(%(order)s) solo tiene %(available)s por devolver.',
+                    needed=self._fmt_qty(qty_needed), order=order.name,
+                    available=self._fmt_qty(available))))
                 continue
             for move, qty in moves:
                 if float_compare(qty_needed, 0, precision_rounding=product.uom_id.rounding) <= 0:
@@ -248,7 +257,7 @@ class StockConsignmentCount(models.Model):
             raise UserError(self.env._(
                 'No se generaron movimientos para %(count)s:\n\n%(errors)s',
                 count=self.name, errors='\n'.join(f'• {e}' for e in errors)))
-        return to_sell, return_plan
+        return to_sell, return_plan, pending
 
     def _consignment_create_quotation(self, lines):
         self.ensure_one()
@@ -294,7 +303,9 @@ class StockConsignmentCount(models.Model):
 
     def action_generate_moves(self):
         self.ensure_one()
-        to_sell, return_plan = self._consignment_check()
+        to_sell, return_plan, pending = self._consignment_check()
+        for line, reason in pending:
+            line.write({'review_pending': True, 'review_reason': reason})
         order = self.env['sale.order']
         if to_sell:
             order = self._consignment_create_quotation(to_sell)
@@ -311,8 +322,15 @@ class StockConsignmentCount(models.Model):
             parts.append(Markup('%s %s') % (
                 self.env._('devoluciones'),
                 Markup(', ').join(p._get_html_link() for p in returns)))
+        if pending:
+            parts.append(Markup('%s:<ul>%s</ul>') % (
+                self.env._('pendientes de revisión (sin devolución)'),
+                Markup('').join(
+                    Markup('<li>%s: %s</li>') % (line.product_id.display_name, reason)
+                    for line, reason in pending)))
         self.message_post(body=Markup('%s: %s') % (
-            self.env._('Movimientos generados'), Markup('; ').join(parts)))
+            self.env._('Movimientos generados'),
+            Markup('; ').join(parts) if parts else self.env._('ninguno')))
         if order:
             order.message_post(body=Markup('%s %s') % (
                 self.env._('Presupuesto generado desde el conteo de consignación'),
@@ -321,13 +339,14 @@ class StockConsignmentCount(models.Model):
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'type': 'success',
+                'type': 'warning' if pending else 'success',
                 'title': self.env._('Movimientos generados'),
                 'message': self.env._(
-                    '%(order)s%(returns)s',
+                    '%(order)s%(returns)s%(pending)s',
                     order=self.env._('Presupuesto %s. ', order.name) if order else '',
-                    returns=self.env._('Devoluciones: %s.', ', '.join(returns.mapped('name'))) if returns else ''),
-                'sticky': False,
+                    returns=self.env._('Devoluciones: %s. ', ', '.join(returns.mapped('name'))) if returns else '',
+                    pending=self.env._('%s producto(s) quedaron pendientes de revisión.', len(pending)) if pending else ''),
+                'sticky': bool(pending),
                 'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             },
         }
@@ -376,6 +395,12 @@ class StockConsignmentCountLine(models.Model):
         digits='Product Unit',
         help='Stock en Odoo menos el conteo del cliente '
              '(positivo = unidades vendidas o faltantes).')
+
+    review_pending = fields.Boolean(
+        string='Pendiente de revisión', readonly=True, copy=False,
+        help='El cliente contó más unidades que el stock en Odoo y no hay una venta '
+             'que respalde la devolución: no se generó movimiento para esta línea.')
+    review_reason = fields.Char(string='Motivo de revisión', readonly=True, copy=False)
 
     @api.depends('qty_system', 'qty_counted')
     def _compute_qty_difference(self):
