@@ -45,6 +45,7 @@
             <div t-if="error" class="alert alert-danger mt-3" role="alert">
                 <i class="fa fa-exclamation-triangle me-1"/>
                 <t t-if="error == 'missing'">Ingresa el conteo actual de todos los productos (usa 0 si ya no te quedan unidades).</t>
+                <t t-elif="error == 'invalid'">Revisa estas cantidades; no se guardó el conteo:</t>
                 <t t-elif="error == 'csv'">No pudimos cargar el archivo de <b t-out="error_location.name"/>; no se guardó el conteo:</t>
                 <t t-else="">Esta ubicación no tiene productos en consignación para contar.</t>
                 <ul t-if="error_details" class="mb-0 mt-2">
@@ -117,7 +118,7 @@
                                         </td>
                                         <td class="text-end" t-out="int(qty) if qty == int(qty) else qty"/>
                                         <td class="pe-3">
-                                            <input type="number" min="0" step="any" inputmode="decimal" required="required"
+                                            <input type="number" min="0" max="10000" step="1" inputmode="numeric" required="required"
                                                    class="form-control form-control-sm text-center"
                                                    t-att-name="field_name"
                                                    t-att-value="posted.get(field_name) if is_error_location else None"
