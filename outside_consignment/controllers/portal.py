@@ -1,5 +1,6 @@
 import csv
 import io
+import unicodedata
 
 from odoo import http
 from odoo.fields import Command
@@ -77,16 +78,28 @@ class ConsignmentPortal(CustomerPortal):
         stock = location._get_consignment_stock()
         lines = []
         missing = False
+        invalid = []
         for product, qty_system in stock.items():
             qty_counted = self._consignment_parse_qty(post.get(f'qty_{product.id}'))
             if qty_counted is None:
                 missing = True
+                continue
+            if not self._consignment_qty_ok(qty_counted):
+                invalid.append(request.env._(
+                    '%(ref)s: la cantidad "%(qty)s" debe ser un número entero entre 0 y %(max)s.',
+                    ref=product.default_code or product.display_name,
+                    qty=post.get(f'qty_{product.id}'),
+                    max=f'{self._CONSIGNMENT_MAX_QTY:,}'.replace(',', '.')))
                 continue
             lines.append((0, 0, {
                 'product_id': product.id,
                 'qty_system': qty_system,
                 'qty_counted': qty_counted,
             }))
+        if invalid:
+            return self._render_consignment(
+                locations, error='invalid', error_location=location,
+                posted=dict(post, note=note or ''), error_details=invalid)
         if missing or not lines:
             return self._render_consignment(
                 locations, error='missing' if missing else 'empty',
@@ -116,6 +129,15 @@ class ConsignmentPortal(CustomerPortal):
     # ------------------------------------------------------------------
 
     _CONSIGNMENT_CSV_MAX_SIZE = 2 * 1024 * 1024
+    _CONSIGNMENT_MAX_QTY = 10000
+    _CONSIGNMENT_MAX_ERRORS = 20
+    _CONSIGNMENT_REF_HEADERS = {
+        'referenciainterna', 'referencia', 'ref', 'codigo', 'cod', 'codigointerno',
+        'codigoproducto', 'sku', 'defaultcode',
+    }
+    _CONSIGNMENT_QTY_HEADERS = {
+        'cantidad', 'cant', 'conteo', 'conteoactual', 'qty', 'quantity', 'unidades',
+    }
 
     def _consignment_read_csv(self, csv_file):
         """Lee el CSV y devuelve ({referencia: cantidad}, [errores])."""
@@ -137,26 +159,102 @@ class ConsignmentPortal(CustomerPortal):
         except csv.Error:
             delimiter = ';' if ';' in sample else ','
 
-        quantities, errors = {}, []
+        rows = []
         for number, row in enumerate(csv.reader(io.StringIO(text), delimiter=delimiter), 1):
             cells = [cell.strip() for cell in row]
-            if not any(cells):
+            while cells and not cells[-1]:
+                cells.pop()  # columnas vacías al final (Excel)
+            if cells:
+                rows.append((number, cells))
+        if not rows:
+            return {}, [_('El archivo no tiene líneas con referencia y cantidad.')]
+
+        ref_col, qty_col, has_header, error = self._consignment_csv_columns(rows)
+        if error:
+            return {}, [error]
+        if has_header:
+            rows = rows[1:]
+
+        quantities, errors = {}, []
+        for number, cells in rows:
+            reference = cells[ref_col] if ref_col < len(cells) else ''
+            raw_qty = cells[qty_col] if qty_col < len(cells) else ''
+            if not reference:
+                errors.append(_('Línea %s: falta la referencia interna.', number))
                 continue
-            if len(cells) < 2 or not cells[0]:
-                errors.append(_('Línea %s: se esperaban dos columnas (referencia interna, cantidad).', number))
-                continue
-            reference, raw_qty = cells[0], cells[1]
             qty = self._consignment_parse_qty(raw_qty)
-            if qty is None:
-                if number == 1:
-                    continue  # encabezado
-                errors.append(_('Línea %(line)s: la cantidad "%(qty)s" de %(ref)s no es válida.',
-                                line=number, qty=raw_qty, ref=reference))
+            if qty is None or not self._consignment_qty_ok(qty):
+                errors.append(self._consignment_qty_error(number, reference, raw_qty, qty))
                 continue
             quantities[reference] = quantities.get(reference, 0) + qty
         if not quantities and not errors:
             errors.append(_('El archivo no tiene líneas con referencia y cantidad.'))
+        if len(errors) > self._CONSIGNMENT_MAX_ERRORS:
+            extra = len(errors) - self._CONSIGNMENT_MAX_ERRORS
+            errors = errors[:self._CONSIGNMENT_MAX_ERRORS] + [
+                _('… y %s errores más.', extra)]
         return quantities, errors
+
+    @staticmethod
+    def _consignment_header_key(value):
+        """Encabezado normalizado: minúsculas, sin tildes, espacios ni guiones."""
+        value = unicodedata.normalize('NFKD', value or '')
+        value = ''.join(c for c in value if not unicodedata.combining(c)).lower()
+        return ''.join(c for c in value if c.isalnum())
+
+    def _consignment_csv_columns(self, rows):
+        """Ubica las columnas de referencia y cantidad.
+
+        Devuelve (col. referencia, col. cantidad, tiene encabezado, error).
+        Con dos columnas se mantiene el formato de la plantilla
+        (referencia, cantidad). Con más columnas la cantidad solo se toma de
+        una columna cuyo encabezado lo diga, para no confundirla con otras
+        columnas numéricas (p. ej. el código de barras)."""
+        _ = request.env._
+        width = max(len(cells) for _number, cells in rows)
+        first = rows[0][1]
+        keys = [self._consignment_header_key(cell) for cell in first]
+        ref_cols = [i for i, key in enumerate(keys) if key in self._CONSIGNMENT_REF_HEADERS]
+        qty_cols = [i for i, key in enumerate(keys) if key in self._CONSIGNMENT_QTY_HEADERS]
+        has_header = bool(ref_cols or qty_cols) or (
+            len(first) >= 2 and self._consignment_parse_qty(first[1]) is None)
+
+        if width < 2:
+            return 0, 1, has_header, _(
+                'El archivo debe tener dos columnas: referencia interna y cantidad.')
+        if len(qty_cols) > 1 or len(ref_cols) > 1:
+            return 0, 1, has_header, _(
+                'El encabezado tiene más de una columna de referencia o de cantidad (%s). '
+                'Deja una sola de cada una.', ', '.join(first))
+        if width == 2 and not qty_cols:
+            return 0, 1, has_header, None
+        if not qty_cols:
+            return 0, 1, has_header, _(
+                'El archivo tiene %s columnas y no pudimos identificar cuál es la cantidad. '
+                'Usa la plantilla o deja solo dos columnas: referencia interna y cantidad '
+                '(si mantienes más columnas, la de cantidad debe llamarse "cantidad").', width)
+        qty_col = qty_cols[0]
+        ref_col = ref_cols[0] if ref_cols else (0 if qty_col != 0 else 1)
+        if width > 2 and not ref_cols:
+            return ref_col, qty_col, has_header, _(
+                'El archivo tiene %s columnas y no pudimos identificar cuál es la referencia '
+                'interna. Usa la plantilla o deja solo dos columnas: referencia interna y '
+                'cantidad (si mantienes más columnas, la de referencia debe llamarse '
+                '"referencia").', width)
+        return ref_col, qty_col, has_header, None
+
+    def _consignment_qty_ok(self, qty):
+        return qty == int(qty) and qty <= self._CONSIGNMENT_MAX_QTY
+
+    def _consignment_qty_error(self, number, reference, raw_qty, qty):
+        _ = request.env._
+        message = _('Línea %(line)s: la cantidad "%(qty)s" de %(ref)s no es válida; debe ser '
+                    'un número entero entre 0 y %(max)s.',
+                    line=number, qty=raw_qty, ref=reference,
+                    max=f'{self._CONSIGNMENT_MAX_QTY:,}'.replace(',', '.'))
+        if qty is not None and qty > self._CONSIGNMENT_MAX_QTY and len(raw_qty) >= 8:
+            message += ' ' + _('¿Es un código de barras?')
+        return message
 
     def _consignment_csv_lines(self, location, quantities):
         """Líneas del conteo a partir del CSV: los productos en consignación que
