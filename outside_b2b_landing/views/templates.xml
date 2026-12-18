@@ -322,7 +322,9 @@
          ofrece agregar otra dirección de facturación. -->
     <template id="checkout_no_new_billing" inherit_id="website_sale.billing_address_list">
         <xpath expr="//a[contains(@t-attf-class, 'o_add_billing_address_btn')]" position="attributes">
-            <attribute name="t-if">not website.b2b_login_required</attribute>
+            <!-- Se oculta sin quitarlo: el JS del checkout lo busca al usar
+                 "Igual que la dirección de entrega". -->
+            <attribute name="t-att-style">'display: none !important' if website.b2b_login_required else None</attribute>
         </xpath>
     </template>
 
