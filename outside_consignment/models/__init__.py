@@ -3,4 +3,5 @@
 from . import sale_order
 from . import stock_consignment_count
 from . import stock_location
+from . import stock_return_picking
 from . import stock_consignment_report

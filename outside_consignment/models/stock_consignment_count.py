@@ -271,7 +271,8 @@ class StockConsignmentCount(models.Model):
         for picking, moves in return_plan.items():
             wizard = self.env['stock.return.picking'].with_context(
                 active_id=picking.id, active_ids=picking.ids,
-                active_model='stock.picking').create({'picking_id': picking.id})
+                active_model='stock.picking',
+                consignment_return_location_id=location.id).create({'picking_id': picking.id})
             qty_by_move = {}
             for move, qty in moves:
                 qty_by_move[move.id] = qty_by_move.get(move.id, 0) + qty
