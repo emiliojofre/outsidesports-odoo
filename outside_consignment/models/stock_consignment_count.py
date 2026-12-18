@@ -1,3 +1,4 @@
+from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 
 from odoo import api, fields, models
@@ -99,30 +100,41 @@ class StockConsignmentCount(models.Model):
                 to_return.append(line)
         return to_sell, to_return
 
+    # Antigüedad máxima de la factura de una venta desde otra bodega para
+    # usarla como base de una devolución a la consignación.
+    _CONSIGNMENT_RETURN_INVOICE_MONTHS = 6
+
     def _consignment_returnable_moves(self, product):
-        """Movimientos de la última venta de consignación de `product` desde la
-        ubicación del conteo, con la cantidad que aún se puede devolver.
+        """Movimientos de la última venta de `product` que se puede devolver a
+        la ubicación del conteo, con la cantidad que aún se puede devolver.
+
+        1. La última venta de consignación desde la ubicación del cliente.
+        2. Si no hay ninguna: la última venta al cliente desde otra bodega
+           (p. ej. WH/Stock) con factura publicada de menos de 6 meses. La
+           devolución igual entra a la ubicación de consignación.
 
         Devuelve (sale.order, [(stock.move, cantidad devolvible), ...])."""
         self.ensure_one()
         Move = self.env['stock.move']
-        last_move = Move.search([
+        base = [
             ('product_id', '=', product.id),
-            ('location_id', '=', self.location_id.id),
             ('location_dest_usage', '=', 'customer'),
             ('state', '=', 'done'),
             ('sale_line_id', '!=', False),
-        ], order='date desc, id desc', limit=1)
-        if not last_move:
-            return self.env['sale.order'], []
-        order = last_move.sale_line_id.order_id
-        moves = Move.search([
-            ('product_id', '=', product.id),
-            ('location_id', '=', self.location_id.id),
-            ('location_dest_usage', '=', 'customer'),
-            ('state', '=', 'done'),
-            ('sale_line_id.order_id', '=', order.id),
-        ], order='date desc, id desc')
+        ]
+        last_move = Move.search(
+            base + [('location_id', '=', self.location_id.id)],
+            order='date desc, id desc', limit=1)
+        if last_move:
+            order = last_move.sale_line_id.order_id
+            moves = Move.search(base + [
+                ('location_id', '=', self.location_id.id),
+                ('sale_line_id.order_id', '=', order.id),
+            ], order='date desc, id desc')
+        else:
+            order, moves = self._consignment_warehouse_sale_moves(product, base)
+            if not order:
+                return self.env['sale.order'], []
         result = []
         for move in moves:
             returned = sum(
@@ -133,6 +145,32 @@ class StockConsignmentCount(models.Model):
                 result.append((move, move.product_uom._compute_quantity(
                     available, product.uom_id)))
         return order, result
+
+    def _consignment_warehouse_sale_moves(self, product, base_domain):
+        """Última venta de `product` al cliente de la ubicación hecha desde
+        otra bodega (no la de consignación) y facturada hace menos de
+        _CONSIGNMENT_RETURN_INVOICE_MONTHS meses. Devuelve (sale.order, moves)."""
+        Move = self.env['stock.move']
+        location = self.location_id
+        commercial = location.consignment_partner_id.commercial_partner_id
+        if not commercial:
+            return self.env['sale.order'], Move
+        cutoff = fields.Date.context_today(self) - relativedelta(
+            months=self._CONSIGNMENT_RETURN_INVOICE_MONTHS)
+        candidates = Move.search(base_domain + [
+            ('location_id', '!=', location.id),
+            ('sale_line_id.order_id.partner_id', 'child_of', commercial.id),
+            ('sale_line_id.order_id.warehouse_id', '!=', location.warehouse_id.id),
+        ], order='date desc, id desc')
+        for move in candidates:
+            invoices = move.sale_line_id.invoice_lines.move_id.filtered(
+                lambda inv: inv.state == 'posted' and inv.move_type == 'out_invoice'
+                and inv.invoice_date and inv.invoice_date >= cutoff)
+            if invoices:
+                order = move.sale_line_id.order_id
+                return order, candidates.filtered(
+                    lambda m: m.sale_line_id.order_id == order)
+        return self.env['sale.order'], Move
 
     @staticmethod
     def _fmt_qty(qty):
@@ -184,16 +222,18 @@ class StockConsignmentCount(models.Model):
                 errors.append(self.env._(
                     '%(product)s: el cliente contó %(qty)s unidades más que el stock en Odoo, '
                     'pero no hay ninguna venta de consignación de este producto desde %(location)s '
+                    'ni una venta desde otra bodega con factura de menos de %(months)s meses '
                     'para devolver.',
                     product=product.display_name, qty=self._fmt_qty(qty_needed),
-                    location=location.display_name))
+                    location=location.display_name,
+                    months=self._CONSIGNMENT_RETURN_INVOICE_MONTHS))
                 continue
             available = sum(qty for _move, qty in moves)
             if float_compare(available, qty_needed,
                              precision_rounding=product.uom_id.rounding) < 0:
                 errors.append(self.env._(
                     '%(product)s: hay que devolver %(needed)s unidades, pero la última venta '
-                    'de consignación (%(order)s) solo tiene %(available)s por devolver.',
+                    'que se puede devolver (%(order)s) solo tiene %(available)s por devolver.',
                     product=product.display_name, needed=self._fmt_qty(qty_needed),
                     order=order.name, available=self._fmt_qty(available)))
                 continue
