@@ -13,7 +13,7 @@
     "website": "http://www.addval.cl",
     "category": "Product",
     "license": "Other proprietary",
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
 
     'depends': [
         'base',
