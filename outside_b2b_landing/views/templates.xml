@@ -330,7 +330,7 @@
              interruptor "Igual que la dirección de entrega" queda apagado y
              oculto (sin quitarlo: el JS del checkout lo lee). -->
         <xpath expr="//div[@id='billing_address_list']" position="before">
-            <t t-if="website.b2b_login_required" t-set="use_delivery_as_billing" t-value="False"/>
+            <t t-if="website.b2b_login_required"><t t-set="use_delivery_as_billing" t-value="False"/></t>
         </xpath>
         <xpath expr="//div[hasclass('form-switch')]" position="attributes">
             <attribute name="t-att-style">'display: none !important' if website.b2b_login_required else None</attribute>
@@ -341,7 +341,7 @@
          también la de facturación. -->
     <template id="checkout_delivery_not_billing" inherit_id="website_sale.delivery_address_list">
         <xpath expr="//t[@t-set='new_address_url']" position="before">
-            <t t-if="website.b2b_login_required" t-set="use_delivery_as_billing" t-value="False"/>
+            <t t-if="website.b2b_login_required"><t t-set="use_delivery_as_billing" t-value="False"/></t>
         </xpath>
     </template>
 
