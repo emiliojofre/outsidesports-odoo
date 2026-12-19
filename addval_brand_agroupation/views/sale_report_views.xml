@@ -6,6 +6,10 @@
         <field name="inherit_id" ref="sale.view_order_product_search"/>
         <field name="arch" type="xml">
             <data>
+                <!-- Buscar por marca: escribir en la barra y elegir "Buscar Marca" -->
+                <xpath expr="//field[@name='product_tmpl_id']" position="after">
+                    <field name="product_brand_id" string="Marca"/>
+                </xpath>
                 <xpath expr="//filter[@name='company']" position="after">
                     <filter string="Marca" name="product_brand_id" context="{'group_by':'product_brand_id'}"/>
                 </xpath>

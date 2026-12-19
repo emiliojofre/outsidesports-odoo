@@ -7,7 +7,7 @@ _logger = logging.getLogger(__name__)
 class SaleReport(models.Model):
     _inherit = 'sale.report'
 
-    product_brand_id = fields.Many2one('wk.product.brand', readonly=True)
+    product_brand_id = fields.Many2one('wk.product.brand', string='Marca', readonly=True)
     
     def _select_sale(self):
         select_ = super(SaleReport, self)._select_sale()
